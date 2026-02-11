@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+
+:root {
+  font-family: 'Shantell Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --pill-text-shadow: 0 0 6px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+body {
+  --cloud: radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0.95) 18%, rgba(255, 255, 255, 0) 22%),
+  radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0.95) 16%, rgba(255, 255, 255, 0) 20%),
+  radial-gradient(circle at 58% 16%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0.95) 17%, rgba(255, 255, 255, 0) 21%),
+  radial-gradient(circle at 78% 26%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0.95) 16%, rgba(255, 255, 255, 0) 20%),
+  radial-gradient(circle at 20% 38%, rgba(255, 255, 255, 0.9) 0, rgba(255, 255, 255, 0.9) 15%, rgba(255, 255, 255, 0) 19%),
+  radial-gradient(circle at 65% 40%, rgba(255, 255, 255, 0.9) 0, rgba(255, 255, 255, 0.9) 15%, rgba(255, 255, 255, 0) 19%);
+  margin: 0;
+  display: flex;
+  min-width: 320px;
+  min-height: 100vh;
+  justify-content: center;
+  align-items: center;
+  /* Небесный голубой фон с заметными облачками (дефолт для "day") */
+  background:
+   var(--cloud), linear-gradient(to top, #9addff 10%, #5dc3f6 45%, #1f71dd 100%);
+  transition: all 1200ms ease-in-out, background-color 1200ms ease-in-out;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+button:hover {
+  border-color: goldenrod;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}

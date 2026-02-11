@@ -1,0 +1,29 @@
+# Базовый-базовый рут для всего
+Game
+
+# Базовый рут для игрока
+Game.Player
+
+# Инвентарь (и предметы)
+Game.Player.Stash (Game.Player.Stash.0, .1, ...)
+
+# Базовый рут для фермы
+Game.Player.Farm
+
+# Плоты
+Game.Player.Farm.Plots (Game.Player.Farm.Plots.0, .1, ...)
+
+# Хлева
+Game.Player.Farm.Stables (Game.Player.Farm.Stables.0, .1, ...)
+
+# Животные
+Game.Player.Farm.Stables.STABLE_ID.0 (Game.Player.Farm.Stables.0.0, .1, ...)
+
+# Рут магазина
+Game.Shop
+
+# Нод покупки семян
+Game.Shop.Seeds (Game.Shop.Seeds.0, .1, ...)
+
+# Нод покупки животных
+Game.Shop.Animals (Game.Shop.Animals.0, .1, ...)

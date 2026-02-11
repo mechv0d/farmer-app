@@ -1,0 +1,472 @@
+{
+  "fullName": "Game",
+  "tag": "Game",
+  "properties": [],
+  "children": [
+    {
+      "fullName": "Game.Time",
+      "tag": "World",
+      "properties": [
+        {
+          "key": "currentTime",
+          "value": 75749.99999999773,
+          "typeName": "Number"
+        },
+        {
+          "key": "dayCounter",
+          "value": 2,
+          "typeName": "Number"
+        },
+        {
+          "key": "phaseIndex",
+          "value": 1,
+          "typeName": "Number"
+        },
+        {
+          "key": "timeInTOD",
+          "value": 10749.999999999758,
+          "typeName": "Number"
+        }
+      ],
+      "children": []
+    },
+    {
+      "fullName": "Game.ItemTypes",
+      "tag": "Item",
+      "properties": [],
+      "children": [
+        {
+          "fullName": "Game.ItemTypes.potato",
+          "tag": "Item",
+          "properties": [
+            {
+              "key": "Name",
+              "value": "Potato",
+              "typeName": "String"
+            },
+            {
+              "key": "Icon",
+              "value": "assets/icons/potato.png",
+              "typeName": "String"
+            }
+          ],
+          "children": []
+        }
+      ]
+    },
+    {
+      "fullName": "Game.Player",
+      "tag": "Player",
+      "properties": [],
+      "children": [
+        {
+          "fullName": "Game.Player.Stash",
+          "tag": "Player",
+          "properties": [],
+          "children": [
+            {
+              "fullName": "Game.Player.Stash.Potato",
+              "tag": "Item",
+              "properties": [],
+              "children": [
+                {
+                  "fullName": "Game.Player.Stash.Potato.101",
+                  "tag": "Item",
+                  "properties": [
+                    {
+                      "key": "iid",
+                      "value": 101,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "TypeId",
+                      "value": "potato",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Name",
+                      "value": "Potato 1",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Sellable",
+                      "value": "true",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Price",
+                      "value": 10,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "TradeLocked",
+                      "value": "false",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "RarityLvl",
+                      "value": 1,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "CustomIcon",
+                      "value": "undefined",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "CreatedAt",
+                      "value": "2026-02-11T14:40:08.478Z",
+                      "typeName": "DateTime"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.Player.Stash.Potato.102",
+                  "tag": "Item",
+                  "properties": [
+                    {
+                      "key": "iid",
+                      "value": 102,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "TypeId",
+                      "value": "potato",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Name",
+                      "value": "Potato 2",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Sellable",
+                      "value": "true",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Price",
+                      "value": 15,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "TradeLocked",
+                      "value": "false",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "RarityLvl",
+                      "value": 2,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "CustomIcon",
+                      "value": "undefined",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "CreatedAt",
+                      "value": "2026-02-11T14:40:08.478Z",
+                      "typeName": "DateTime"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.Player.Stash.Potato.103",
+                  "tag": "Item",
+                  "properties": [
+                    {
+                      "key": "iid",
+                      "value": 103,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "TypeId",
+                      "value": "potato",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Name",
+                      "value": "Potato 3",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Sellable",
+                      "value": "true",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Price",
+                      "value": 20,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "TradeLocked",
+                      "value": "false",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "RarityLvl",
+                      "value": 3,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "CustomIcon",
+                      "value": "undefined",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "CreatedAt",
+                      "value": "2026-02-11T14:40:08.478Z",
+                      "typeName": "DateTime"
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "fullName": "Game.Player.Farm",
+          "tag": "Player",
+          "properties": [],
+          "children": [
+            {
+              "fullName": "Game.Player.Farm.Plots",
+              "tag": "World",
+              "properties": [],
+              "children": [
+                {
+                  "fullName": "Game.Player.Farm.Plots.0",
+                  "tag": "World",
+                  "properties": [
+                    {
+                      "key": "Price",
+                      "value": 100,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "GrowthTime",
+                      "value": 10000,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Status",
+                      "value": "empty",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.Player.Farm.Plots.1",
+                  "tag": "World",
+                  "properties": [
+                    {
+                      "key": "Price",
+                      "value": 100,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "GrowthTime",
+                      "value": 10000,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Status",
+                      "value": "empty",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.Player.Farm.Plots.2",
+                  "tag": "World",
+                  "properties": [
+                    {
+                      "key": "Price",
+                      "value": 100,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "GrowthTime",
+                      "value": 10000,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Status",
+                      "value": "empty",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.Player.Farm.Plots.3",
+                  "tag": "World",
+                  "properties": [
+                    {
+                      "key": "Price",
+                      "value": 100,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "GrowthTime",
+                      "value": 10000,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Status",
+                      "value": "empty",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.Player.Farm.Plots.4",
+                  "tag": "World",
+                  "properties": [
+                    {
+                      "key": "Price",
+                      "value": 100,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "GrowthTime",
+                      "value": 10000,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Status",
+                      "value": "locked",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.Player.Farm.Plots.5",
+                  "tag": "World",
+                  "properties": [
+                    {
+                      "key": "Price",
+                      "value": 100,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "GrowthTime",
+                      "value": 10000,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Status",
+                      "value": "locked",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.Player.Farm.Plots.6",
+                  "tag": "World",
+                  "properties": [
+                    {
+                      "key": "Price",
+                      "value": 100,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "GrowthTime",
+                      "value": 10000,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Status",
+                      "value": "locked",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.Player.Farm.Plots.7",
+                  "tag": "World",
+                  "properties": [
+                    {
+                      "key": "Price",
+                      "value": 100,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "GrowthTime",
+                      "value": 10000,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Status",
+                      "value": "locked",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.Player.Farm.Plots.8",
+                  "tag": "World",
+                  "properties": [
+                    {
+                      "key": "Price",
+                      "value": 100,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "GrowthTime",
+                      "value": 10000,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Status",
+                      "value": "locked",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "fullName": "Game.Player.Farm.Stables",
+              "tag": "World",
+              "properties": [],
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fullName": "Game.Shop",
+      "tag": "Game",
+      "properties": [],
+      "children": [
+        {
+          "fullName": "Game.Shop.Seeds",
+          "tag": "Item",
+          "properties": [],
+          "children": []
+        },
+        {
+          "fullName": "Game.Shop.Animals",
+          "tag": "Entity",
+          "properties": [],
+          "children": []
+        }
+      ]
+    }
+  ]
+}
