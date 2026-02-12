@@ -1,9 +1,31 @@
 import { DataNode } from "./DataNode";
 import { NodeTag } from "./NodeTag";
-import { ensureNumberProperty, ensureStringProperty } from "./DataNodeHelper";
+import { ensureNumberProperty, ensureStringProperty, ensureDateTimeProperty } from "./DataNodeHelper";
 import { BASE_GROWTH_TIME, PLOT_UNLOCK_PRICE } from "../constants";
 import { ITEM_DEFINITIONS } from "./ItemDefinitions";
 import { addItemToStash } from "./StashService";
+import { capitalizeFirst } from "../utils/ext";
+import { DropInitialLoader } from "./DropInitialLoader";
+
+function createDataNodeFromJson(json: any): DataNode {
+  const name = json.fullName.split('.').pop();
+  const tag = NodeTag.Item; // Assuming all are Item
+  const node = new DataNode(name, undefined, tag);
+  for (const prop of json.properties) {
+    if (prop.typeName === 'Number') {
+      ensureNumberProperty(node, prop.key, prop.value);
+    } else if (prop.typeName === 'String') {
+      ensureStringProperty(node, prop.key, prop.value);
+    } else if (prop.typeName === 'DateTime') {
+      ensureDateTimeProperty(node, prop.key, new Date(prop.value));
+    }
+  }
+  for (const childJson of json.children) {
+    const childNode = createDataNodeFromJson(childJson);
+    node.addChild(childNode);
+  }
+  return node;
+}
 
 /**
  * Строит корень иерархии игровых данных по схеме из docs/player_hierarchy.txt.
@@ -21,7 +43,7 @@ import { addItemToStash } from "./StashService";
  * Конкретные экземпляры (.0, .1, ...) будут добавляться уже на уровне логики игры,
  * используя методы DataNode (например, addChildWithName).
  */
-function buildPlayerHierarchyRoot(): DataNode {
+async function buildPlayerHierarchyRoot(): Promise<DataNode> {
   const game = new DataNode("Game", undefined, NodeTag.Game);
 
   // Time subtree
@@ -31,7 +53,8 @@ function buildPlayerHierarchyRoot(): DataNode {
   const itemTypesRoot = game.addChildWithName("ItemTypes", NodeTag.Item);
 
   for (const def of ITEM_DEFINITIONS) {
-    const typeNode = itemTypesRoot.addChildWithName(def.typeId, NodeTag.Item);
+    const typeNode = itemTypesRoot.addChildWithName(capitalizeFirst(def.typeId), NodeTag.Item);
+    ensureStringProperty(typeNode, "TypeId", def.typeId);
     ensureStringProperty(typeNode, "Name", def.name);
     ensureStringProperty(typeNode, "Icon", def.iconPath);
   }
@@ -78,42 +101,15 @@ function buildPlayerHierarchyRoot(): DataNode {
   shop.addChildWithName("Seeds", NodeTag.Item); // Game.Shop.Seeds
   shop.addChildWithName("Animals", NodeTag.Entity); // Game.Shop.Animals
 
-  // --- Test scenario (PLAN_ITEMS.md §5) ---
-  // Ensure ITEM_DEFINITIONS contains "potato" and then add three potatoes.
-  const hasPotato = ITEM_DEFINITIONS.some((d) => d.typeId === "potato");
-  if (hasPotato) {
-    addItemToStash(game, {
-      iid: 101,
-      typeId: "potato",
-      name: "Картофель",
-      sellable: true,
-      price: 10,
-      tradeLocked: false,
-      rarityLvl: 1,
-    });
+  // Load drop chances and loot tables
+  await DropInitialLoader.loadDrops(game);
 
-    addItemToStash(game, {
-      iid: 102,
-      typeId: "potato",
-      name: "Картофель",
-      sellable: true,
-      price: 15,
-      tradeLocked: false,
-      rarityLvl: 1,
-    });
-
-    addItemToStash(game, {
-      iid: 103,
-      typeId: "potato",
-      name: "Картофель",
-      sellable: false,
-      price: 20,
-      tradeLocked: false,
-      rarityLvl: 2,
-      extraProps: {
-        "Something": "15",
-      }
-    });
+  // Load player kit start items
+  const response = await fetch('/data/player_kitstart.json');
+  const kitStartData: any[] = await response.json();
+  for (const itemData of kitStartData) {
+    const itemNode = createDataNodeFromJson(itemData);
+    addItemToStash(game, itemNode);
   }
 
   return game;
@@ -124,7 +120,7 @@ function buildPlayerHierarchyRoot(): DataNode {
  * Это модульный синглтон: любой хук/компонент может импортировать его
  * и работать с тем же самым объектом.
  */
-export const playerHierarchyRoot: DataNode = buildPlayerHierarchyRoot();
+export const playerHierarchyRoot: DataNode = await buildPlayerHierarchyRoot();
 
 export function getPlayerHierarchyRoot(): DataNode {
   return playerHierarchyRoot;

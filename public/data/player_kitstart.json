@@ -1,0 +1,272 @@
+[
+  {
+    "fullName": "Game.Player.Stash.Potato.101",
+    "tag": "Item",
+    "properties": [
+      {
+        "key": "iid",
+        "value": 101,
+        "typeName": "Number"
+      },
+      {
+        "key": "TypeId",
+        "value": "potato",
+        "typeName": "String"
+      },
+      {
+        "key": "Name",
+        "value": "Картофель",
+        "typeName": "String"
+      },
+      {
+        "key": "Sellable",
+        "value": "true",
+        "typeName": "String"
+      },
+      {
+        "key": "Price",
+        "value": 10,
+        "typeName": "Number"
+      },
+      {
+        "key": "TradeLocked",
+        "value": "false",
+        "typeName": "String"
+      },
+      {
+        "key": "RarityLvl",
+        "value": 1,
+        "typeName": "Number"
+      },
+      {
+        "key": "CustomIcon",
+        "value": "undefined",
+        "typeName": "String"
+      },
+      {
+        "key": "CreatedAt",
+        "value": "2026-02-12T13:41:09.664Z",
+        "typeName": "DateTime"
+      }
+    ],
+    "children": [
+      {
+        "fullName": "Game.Player.Stash.Potato.101.Plantable",
+        "tag": "Item",
+        "properties": [
+          {
+            "key": "GrowthTime",
+            "value": 1000,
+            "typeName": "Number"
+          }
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "fullName": "Game.Player.Stash.Potato.102",
+    "tag": "Item",
+    "properties": [
+      {
+        "key": "iid",
+        "value": 102,
+        "typeName": "Number"
+      },
+      {
+        "key": "TypeId",
+        "value": "potato",
+        "typeName": "String"
+      },
+      {
+        "key": "Name",
+        "value": "Картофель",
+        "typeName": "String"
+      },
+      {
+        "key": "Sellable",
+        "value": "true",
+        "typeName": "String"
+      },
+      {
+        "key": "Price",
+        "value": 15,
+        "typeName": "Number"
+      },
+      {
+        "key": "TradeLocked",
+        "value": "false",
+        "typeName": "String"
+      },
+      {
+        "key": "RarityLvl",
+        "value": 1,
+        "typeName": "Number"
+      },
+      {
+        "key": "CustomIcon",
+        "value": "undefined",
+        "typeName": "String"
+      },
+      {
+        "key": "CreatedAt",
+        "value": "2026-02-12T13:41:10.664Z",
+        "typeName": "DateTime"
+      }
+    ],
+    "children": [
+      {
+        "fullName": "Game.Player.Stash.Potato.102.Plantable",
+        "tag": "Item",
+        "properties": [
+          {
+            "key": "GrowthTime",
+            "value": 1000,
+            "typeName": "Number"
+          }
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "fullName": "Game.Player.Stash.Potato.103",
+    "tag": "Item",
+    "properties": [
+      {
+        "key": "iid",
+        "value": 103,
+        "typeName": "Number"
+      },
+      {
+        "key": "TypeId",
+        "value": "potato",
+        "typeName": "String"
+      },
+      {
+        "key": "Name",
+        "value": "Картофель",
+        "typeName": "String"
+      },
+      {
+        "key": "Sellable",
+        "value": "true",
+        "typeName": "String"
+      },
+      {
+        "key": "Price",
+        "value": 20,
+        "typeName": "Number"
+      },
+      {
+        "key": "TradeLocked",
+        "value": "false",
+        "typeName": "String"
+      },
+      {
+        "key": "RarityLvl",
+        "value": 1,
+        "typeName": "Number"
+      },
+      {
+        "key": "CustomIcon",
+        "value": "undefined",
+        "typeName": "String"
+      },
+      {
+        "key": "CreatedAt",
+        "value": "2026-02-12T13:41:11.664Z",
+        "typeName": "DateTime"
+      }
+    ],
+    "children": [
+      {
+        "fullName": "Game.Player.Stash.Potato.103.Plantable",
+        "tag": "Item",
+        "properties": [
+          {
+            "key": "GrowthTime",
+            "value": 1000,
+            "typeName": "Number"
+          }
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "fullName": "Game.Player.Stash.Cow.201",
+    "tag": "Item",
+    "properties": [
+      {
+        "key": "iid",
+        "value": 201,
+        "typeName": "Number"
+      },
+      {
+        "key": "TypeId",
+        "value": "cow",
+        "typeName": "String"
+      },
+      {
+        "key": "Name",
+        "value": "Корова",
+        "typeName": "String"
+      },
+      {
+        "key": "Sellable",
+        "value": "true",
+        "typeName": "String"
+      },
+      {
+        "key": "Price",
+        "value": 250,
+        "typeName": "Number"
+      },
+      {
+        "key": "TradeLocked",
+        "value": "false",
+        "typeName": "String"
+      },
+      {
+        "key": "RarityLvl",
+        "value": 1,
+        "typeName": "Number"
+      },
+      {
+        "key": "CustomIcon",
+        "value": "undefined",
+        "typeName": "String"
+      },
+      {
+        "key": "CreatedAt",
+        "value": "2026-02-12T13:41:11.664Z",
+        "typeName": "DateTime"
+      }
+    ],
+    "children": [
+      {
+        "fullName": "Game.Player.Stash.Cow.201.Animal",
+        "tag": "Item",
+        "properties": [
+          {
+            "key": "Size",
+            "value": 1,
+            "typeName": "Number"
+          },
+          {
+            "key": "OutputTime",
+            "value": 1000,
+            "typeName": "Number"
+          },
+          {
+            "key": "OutputItemTypeId",
+            "value": "milk",
+            "typeName": "String"
+          }
+        ],
+        "children": []
+      }
+    ]
+  }
+]

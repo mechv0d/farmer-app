@@ -17,7 +17,17 @@ export const ITEM_DEFINITIONS: IItemTypeDefinition[] = [
     name: "Картофель",
     iconPath: "assets/icons/potato.png",
   },
+  {
+    typeId: "cow",
+    name: "Корова",
+    iconPath: "assets/icons/cow.png",
+  },
 ];
+
+export function hasDef(targetTypeId:string): boolean {
+  return ITEM_DEFINITIONS.some((d) => d.typeId === targetTypeId);
+}
+
 
 
 

@@ -1,9 +1,10 @@
 // TypeScript port of MolotData.DataNode (see molot_data/DataNode.cs)
 // Follows the serialization and hierarchy guidelines from molot_data/MIGRATION_PLAN.md
 
+// DO NOT USE FUNCS FROM DataNodeHelper.ts IN THIS FILE. THERE WILL BE CONSEQUENCES FOR THIS.
+
 import { NodeTag } from "./NodeTag";
 import type { IDataProperty } from "./IDataProperty";
-import { PropertyFactory } from "./PropertyFactory";
 
 export class DataNode {
   private _localName: string;
@@ -94,6 +95,32 @@ export class DataNode {
       if (!prop) return false;
       return prop.getValue() === targetValue;
     });
+  }
+
+;  /**
+   * Clones this node and adds it as a child to the specified parent.
+   * Copies properties and recursively clones children.
+   * @param parent The parent node to add the clone to.
+   * @param name Optional new name for the clone; defaults to this node's localName.
+   * @returns The cloned node.
+   */
+  cloneAndAddTo(parent: DataNode, name?: string): DataNode {
+    const clone = new DataNode(name || this.localName, undefined, this._tag);
+    clone.properties = [...this.properties]; // Shallow copy of properties
+    clone._cachedRoot = undefined;
+
+    // Recursively clone children
+    const anyThis = this as unknown as { _children: DataNode[] };
+    for (const child of anyThis._children) {
+      child.cloneAndAddTo(clone);
+    }
+
+    // Add to parent's children
+    const anyParent = parent as unknown as { _children: DataNode[] };
+    anyParent._children.push(clone);
+    clone._parent = parent;
+
+    return clone;
   }
 
   hasProperty(key: string): boolean {
@@ -261,24 +288,6 @@ export class DataNode {
       properties: this.properties,
       children: this._children,
     };
-  }
-
-  static fromJSON(json: any, parent?: DataNode): DataNode {
-    const node = new DataNode(json.name, parent, json.tag ?? NodeTag.Inherited);
-
-    if (Array.isArray(json.properties)) {
-      node.properties = json.properties.map((p: any) =>
-        PropertyFactory.createProperty(p),
-      );
-    }
-
-    if (Array.isArray(json.children)) {
-      for (const childJson of json.children) {
-        DataNode.fromJSON(childJson, node);
-      }
-    }
-
-    return node;
   }
 }
 

@@ -20,14 +20,14 @@ export const PlayerPanel = ({ playerState, farmState }: PlayerPanelProps) => {
           iconSrc="/money.png"
           iconAlt="Монеты"
         >
-          Монеты:&nbsp;<strong>{playerState.coins}</strong>
+          Монеты:&nbsp;<strong>{playerState.money}</strong>
         </StatPill>
         <StatPill
           className="info-pill info-pill--harvest"
-          iconSrc="/potato_item.png"
-          iconAlt="Урожай картофеля"
+          iconSrc="/potato_1.png"
+          iconAlt="Текущие участки"
         >
-          Урожай:&nbsp;<strong>{playerState.harvested}</strong>
+          Текущие участки:&nbsp;<strong>{playerState.currentPlots}</strong>
         </StatPill>
         <StatPill
           className="info-pill info-pill--plots"

@@ -1,6 +1,8 @@
 import type { DataNode } from '../molot/DataNode'
 import { HARVEST_REWARD } from '../constants'
 import { ensureNumberProperty, readStringProperty } from '../molot/DataNodeHelper'
+import { getPlayerHierarchyRoot } from '../molot/playerHierarchy'
+import { getItemIconPath } from '../molot/StashService'
 
 type FarmPlotCellProps = {
   plotNode: DataNode
@@ -26,6 +28,11 @@ export const FarmPlotCell = ({ plotNode, plotId, onClick, canAffordUnlock }: Far
   const plantStatus: 'empty' | 'planted' | 'growing' | 'ready' =
     isLocked || rawStatus === 'empty' ? 'empty' : rawStatus
 
+  const root = getPlayerHierarchyRoot()
+  const anyNode = plotNode as unknown as { _children?: DataNode[] }
+  const plantedItem = plantStatus !== 'empty' ? anyNode._children?.find((c: DataNode) => c.getChild('Plantable')) : undefined
+  const plantedName = plantedItem ? readStringProperty(plantedItem, 'Name', 'Planted Item') : ''
+
   const priceProp = ensureNumberProperty(plotNode, 'Price', 0)
   const effectivePrice = priceProp.getValue()
 
@@ -45,21 +52,21 @@ export const FarmPlotCell = ({ plotNode, plotId, onClick, canAffordUnlock }: Far
       title = 'Пустой участок — нажмите, чтобы посадить'
     }
     if (plantStatus === 'planted') {
-      iconSrc = '/potato_0.png'
-      iconAlt = 'Картофель только посажен'
-      title = 'Семя посажено — подождите, пока вырастет'
+      iconSrc = plantedItem ? getItemIconPath(root, plantedItem) : '/potato_0.png'
+      iconAlt = plantedItem ? plantedName : 'Картофель только посажен'
+      title = plantedItem ? `${plantedName} — Семя посажено — подождите, пока вырастет` : 'Картофель только посажен — подождите, пока вырастет'
       growthPercent = 33
     }
     if (plantStatus === 'growing') {
-      iconSrc = '/potato_1.png'
-      iconAlt = 'Картофель подрос'
-      title = 'Растение растёт...'
+      iconSrc = plantedItem ? getItemIconPath(root, plantedItem) : '/potato_1.png'
+      iconAlt = plantedItem ? plantedName : 'Картофель подрос'
+      title = plantedItem ? `${plantedName} — Растение растёт...` : 'Картофель подрос — растёт...'
       growthPercent = 66
     }
     if (plantStatus === 'ready') {
-      iconSrc = '/potato_2.png'
-      iconAlt = 'Картофель созрел'
-      title = 'Урожай готов — нажмите, чтобы собрать'
+      iconSrc = plantedItem ? getItemIconPath(root, plantedItem) : '/potato_2.png'
+      iconAlt = plantedItem ? plantedName : 'Картофель созрел'
+      title = plantedItem ? `${plantedName} — Урожай готов — нажмите, чтобы собрать` : 'Картофель созрел — нажмите, чтобы собрать'
       growthPercent = 100
     }
   }

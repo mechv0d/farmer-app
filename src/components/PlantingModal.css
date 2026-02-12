@@ -1,0 +1,124 @@
+.planting-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.planting-modal {
+  --title-shadow: 0 0 6px #000, 0 0 3px #000;
+  min-width: 520px;
+  max-width: 900px;
+  width: 80vw;
+  max-height: 80vh;
+  background: #02061700;
+  color: #fff;
+  border-radius: 12px;
+  border: none;
+  /* 1px solid rgba(148, 163, 184, 0.7); */
+  padding: 12px 16px 16px;
+  /* box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(15, 23, 42, 0.9); */
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.planting-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 5rem;
+}
+
+.planting-modal__title {
+  margin: 0;
+  font-size: 1.1rem;
+  text-shadow:
+    var(--title-shadow);
+}
+
+.planting-modal__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.planting-modal__content {
+  width: 100%;
+  height: 100%;
+  max-height: calc(80vh - 56px);
+  box-sizing: border-box;
+  overflow: auto;
+  padding-right: 4px;
+  overflow: visible;
+}
+
+.planting-modal__content p {
+  text-shadow:
+    var(--title-shadow);
+}
+
+.planting-modal__items {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  /* to remove clip of children? */
+  overflow: visible;
+  /* thank you */
+}
+
+.planting-modal__item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: #000000A0;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+  /* border: 1px solid rgba(30, 64, 175, 0.6); */
+}
+
+.planting-modal__item-button {
+  display: contents;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.planting-modal__item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.planting-modal__item-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.planting-modal__item-dash {
+  width: 100%;
+  opacity: 0.6;
+  margin: 0;
+}
+
+.planting-modal__item-rarity {
+  font-size: 0.8rem;
+  font-weight: 300;
+}
+
+.planting-modal__item-growth {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}

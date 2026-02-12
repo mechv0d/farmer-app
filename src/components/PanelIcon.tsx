@@ -1,19 +1,17 @@
 type PanelIconProps = {
     src: string
     alt: string
-    draggable?: boolean // Using ? makes it optional
+    size?: number
   }
   
-  export const PanelIcon = ({ src, alt, draggable = false }: PanelIconProps) => {
-    // We append 'not-draggable' only if draggable is falsy
-    const dragClass = !draggable ? 'not-draggable' : '';
+  export const PanelIcon = ({ src, alt, size = 20 }: PanelIconProps) => {
   
     return (
       <img 
-        className={`info-pill__icon pixel-icon pixel-icon--panel ${dragClass}`.trim()} 
+        className={`info-pill__icon pixel-icon pixel-icon--panel`.trim()} 
         src={src} 
         alt={alt} 
-        draggable={draggable}
+        style={{ width: size, height: size }}
       />
     )
   }

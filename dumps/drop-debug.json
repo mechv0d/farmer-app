@@ -1,0 +1,343 @@
+[
+{
+      "fullName": "Game.DropChances",
+      "tag": "Game",
+      "properties": [],
+      "children": [
+        {
+          "fullName": "Game.DropChances.potato",
+          "tag": "Game",
+          "properties": [],
+          "children": [
+            {
+              "fullName": "Game.DropChances.potato",
+              "tag": "Game",
+              "properties": [],
+              "children": [
+                {
+                  "fullName": "Game.DropChances.potato.0",
+                  "tag": "Game",
+                  "properties": [
+                    {
+                      "key": "DropLootId",
+                      "value": "0",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Chance",
+                      "value": 1,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Count",
+                      "value": "1-3",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "TargetItemRarityAdd",
+                      "value": 0,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "RarityLvlReq",
+                      "value": "1-5",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "StopOtherDropIfSelected",
+                      "value": "false",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.DropChances.potato.1",
+                  "tag": "Game",
+                  "properties": [
+                    {
+                      "key": "DropLootId",
+                      "value": "0",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Chance",
+                      "value": 0.1,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Count",
+                      "value": "1",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "TargetItemRarityAdd",
+                      "value": 1,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "RarityLvlReq",
+                      "value": "1",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "StopOtherDropIfSelected",
+                      "value": "false",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.DropChances.potato.2",
+                  "tag": "Game",
+                  "properties": [
+                    {
+                      "key": "DropLootId",
+                      "value": "0",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Chance",
+                      "value": 0.05,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Count",
+                      "value": "1",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "TargetItemRarityAdd",
+                      "value": 1,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "RarityLvlReq",
+                      "value": "2",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "StopOtherDropIfSelected",
+                      "value": "false",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.DropChances.potato.3",
+                  "tag": "Game",
+                  "properties": [
+                    {
+                      "key": "DropLootId",
+                      "value": "0",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Chance",
+                      "value": 0.01,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Count",
+                      "value": "1",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "TargetItemRarityAdd",
+                      "value": 1,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "RarityLvlReq",
+                      "value": "3-4",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "StopOtherDropIfSelected",
+                      "value": "false",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "fullName": "Game.DropChances.potato.4",
+                  "tag": "Game",
+                  "properties": [
+                    {
+                      "key": "DropLootId",
+                      "value": "1",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "Chance",
+                      "value": 0.1,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "Count",
+                      "value": "1",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "TargetItemRarityAdd",
+                      "value": 0,
+                      "typeName": "Number"
+                    },
+                    {
+                      "key": "RarityLvlReq",
+                      "value": "1-5",
+                      "typeName": "String"
+                    },
+                    {
+                      "key": "StopOtherDropIfSelected",
+                      "value": "true",
+                      "typeName": "String"
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fullName": "Game.DropLoot",
+      "tag": "Game",
+      "properties": [],
+      "children": [
+        {
+          "fullName": "Game.DropLoot.0",
+          "tag": "Game",
+          "properties": [
+            {
+              "key": "TypeId",
+              "value": "potato",
+              "typeName": "String"
+            },
+            {
+              "key": "Name",
+              "value": "Potato Name",
+              "typeName": "String"
+            },
+            {
+              "key": "Sellable",
+              "value": "true",
+              "typeName": "String"
+            },
+            {
+              "key": "CustomIcon",
+              "value": "undefined",
+              "typeName": "String"
+            }
+          ],
+          "children": [
+            {
+          "fullName": "Game.DropLoot.0.1",
+          "tag": "Game",
+          "properties": [
+            {
+              "key": "Price",
+              "value": 10,
+              "typeName": "Number"
+            }
+          ],
+          "children": []
+        },
+        {
+          "fullName": "Game.DropLoot.0.2",
+          "tag": "Game",
+          "properties": [
+            {
+              "key": "Price",
+              "value": 15,
+              "typeName": "Number"
+            }
+          ],
+          "children": []
+        },
+        {
+          "fullName": "Game.DropLoot.0.3",
+          "tag": "Game",
+          "properties": [
+            {
+              "key": "Price",
+              "value": 25,
+              "typeName": "Number"
+            }
+          ],
+          "children": []
+        },
+        {
+          "fullName": "Game.DropLoot.0.4",
+          "tag": "Game",
+          "properties": [
+            {
+              "key": "Price",
+              "value": 40,
+              "typeName": "Number"
+            }
+          ],
+          "children": []
+        },
+        {
+          "fullName": "Game.DropLoot.0.5",
+          "tag": "Game",
+          "properties": [
+            {
+              "key": "Price",
+              "value": 80,
+              "typeName": "Number"
+            }
+          ],
+          "children": []
+        }
+          ]
+        },
+        {
+          "fullName": "Game.DropLoot.1",
+          "tag": "Game",
+          "properties": [
+            {
+              "key": "TypeId",
+              "value": "potato",
+              "typeName": "String"
+            },
+            {
+              "key": "Name",
+              "value": "Rotten Potato Name",
+              "typeName": "String"
+            },
+            {
+              "key": "Sellable",
+              "value": "false",
+              "typeName": "String"
+            },
+            {
+              "key": "CustomIcon",
+              "value": "assets/icons/rotten_potato.png",
+              "typeName": "String"
+            }
+          ],
+          "children": [
+            {
+          "fullName": "Game.DropLoot.1.1",
+          "tag": "Game",
+          "properties": [
+            {
+              "key": "Price",
+              "value": 0,
+              "typeName": "Number"
+            }
+          ],
+          "children": []
+        }
+          ]
+        }
+      ]
+    }
+]

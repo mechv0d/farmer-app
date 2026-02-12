@@ -10,6 +10,9 @@ export const PLOT_UNLOCK_PRICE = 100
 // Награда за сбор урожая (в монетах)
 export const HARVEST_REWARD = 10
 
+// Количество выводимых последних предметов в инвентаре
+export const RECENT_ITEMS_COUNT = 6
+
 // Фазы суток и их длительности в игровых единицах времени
 export const DAY_PHASES: TimeOfDay[] = [
   { id: 'morning', name: 'Утро', duration: 10_000 },

@@ -1,5 +1,6 @@
 import { DataNode } from "./DataNode";
 import { NodeTag } from "./NodeTag";
+import { capitalizeFirst } from "../utils/ext";
 import {
   ensureDateTimeProperty,
   readNumberProperty,
@@ -7,20 +8,10 @@ import {
   writeNumberProperty,
   writeStringProperty,
 } from "./DataNodeHelper";
-import { ITEM_DEFINITIONS } from "./ItemDefinitions";
+import { hasDef, ITEM_DEFINITIONS } from "./ItemDefinitions";
 
-export interface IStashItemParams {
-  iid: number;
-  typeId: string;
-  name: string;
-  sellable: boolean;
-  price: number;
-  tradeLocked: boolean;
-  rarityLvl: number;
-  customIcon?: string;
-  /** Optional extra arbitrary props to attach to the item node. */
-  extraProps?: Record<string, string | number>;
-}
+const NEXT_IID_START = 1000;
+let nextIid = NEXT_IID_START;
 
 const ITEM_PROPS = {
   iid: "iid",
@@ -33,11 +24,6 @@ const ITEM_PROPS = {
   customIcon: "CustomIcon",
   createdAt: "CreatedAt",
 } as const;
-
-function capitalizeFirst(value: string): string {
-  if (!value) return value;
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
 
 function getGameRootFromAny(node: DataNode): DataNode {
   let current: DataNode | undefined = node;
@@ -52,7 +38,7 @@ function getItemTypesRoot(gameRoot: DataNode): DataNode | null {
   return itemTypes ?? null;
 }
 
-function getPlayerStashRoot(gameRoot: DataNode): DataNode {
+export function getPlayerStashRoot(gameRoot: DataNode): DataNode {
   const player = gameRoot.getChild("Player") ?? gameRoot.addChildWithName("Player", NodeTag.Player);
   const stash =
     player.getChild("Stash") ??
@@ -62,56 +48,59 @@ function getPlayerStashRoot(gameRoot: DataNode): DataNode {
 
 function assertItemTypeExists(typeId: string, gameRoot: DataNode): void {
   const registry = getItemTypesRoot(gameRoot);
-  const exists = ITEM_DEFINITIONS.some((d) => d.typeId === typeId);
-  if (!exists || !registry?.getChild(typeId)) {
+  const exists = hasDef(typeId);
+  if (!exists || !registry?.getChildWithProperty("TypeId", typeId)) {
     // eslint-disable-next-line no-console
     console.warn(`[StashService] Unknown item typeId '${typeId}'`);
   }
 }
 
-export function addItemToStash(rootOrAnyNode: DataNode, params: IStashItemParams): DataNode {
+export function addItemToStash(rootOrAnyNode: DataNode, itemNode: DataNode): DataNode {
   const gameRoot = getGameRootFromAny(rootOrAnyNode);
 
-  assertItemTypeExists(params.typeId, gameRoot);
+  const typeId = readStringProperty(itemNode, ITEM_PROPS.typeId, '');
+  assertItemTypeExists(typeId, gameRoot);
 
   const stashRoot = getPlayerStashRoot(gameRoot);
 
-  const groupName = capitalizeFirst(params.typeId);
+  const groupName = capitalizeFirst(typeId);
   const groupNode =
     stashRoot.getChild(groupName) ??
     stashRoot.addChildWithName(groupName, NodeTag.Item);
 
-  const itemNode = groupNode.addChildWithName(String(params.iid), NodeTag.Item);
+  // Handle iid
+  let iid = readNumberProperty(itemNode, ITEM_PROPS.iid, 0);
+  if (iid === 0) {
+    iid = nextIid++;
+    writeNumberProperty(itemNode, ITEM_PROPS.iid, iid);
+    // Rename the node
+    (itemNode as unknown as { _localName: string })._localName = iid.toString();
+  }
 
-  writeNumberProperty(itemNode, ITEM_PROPS.iid, params.iid);
-  writeStringProperty(itemNode, ITEM_PROPS.typeId, params.typeId);
-  writeStringProperty(itemNode, ITEM_PROPS.name, params.name);
-  writeStringProperty(itemNode, ITEM_PROPS.sellable, params.sellable ? "true" : "false");
-  writeNumberProperty(itemNode, ITEM_PROPS.price, params.price);
-  writeStringProperty(itemNode, ITEM_PROPS.tradeLocked, params.tradeLocked ? "true" : "false");
+  // Ensure other required properties
+  writeStringProperty(itemNode, ITEM_PROPS.typeId, typeId);
+  writeStringProperty(itemNode, ITEM_PROPS.name, readStringProperty(itemNode, ITEM_PROPS.name, `Item #${iid}`));
+  writeStringProperty(itemNode, ITEM_PROPS.sellable, readStringProperty(itemNode, ITEM_PROPS.sellable, 'false'));
+  writeNumberProperty(itemNode, ITEM_PROPS.price, readNumberProperty(itemNode, ITEM_PROPS.price, 0));
+  writeStringProperty(itemNode, ITEM_PROPS.tradeLocked, readStringProperty(itemNode, ITEM_PROPS.tradeLocked, 'false'));
   writeNumberProperty(
     itemNode,
     ITEM_PROPS.rarityLvl,
-    Math.max(1, params.rarityLvl),
+    Math.max(1, readNumberProperty(itemNode, ITEM_PROPS.rarityLvl, 1)),
   );
   writeStringProperty(
     itemNode,
     ITEM_PROPS.customIcon,
-    params.customIcon ?? "undefined",
+    readStringProperty(itemNode, ITEM_PROPS.customIcon, 'undefined'),
   );
 
   // Creation timestamp for "recent items" queries
   ensureDateTimeProperty(itemNode, ITEM_PROPS.createdAt, new Date());
 
-  if (params.extraProps) {
-    Object.entries(params.extraProps).forEach(([key, value]) => {
-      if (typeof value === "number") {
-        writeNumberProperty(itemNode, key, value);
-      } else {
-        writeStringProperty(itemNode, key, String(value));
-      }
-    });
-  }
+  // Add to group's children
+  const anyGroup = groupNode as unknown as { _children: DataNode[] };
+  anyGroup._children.push(itemNode);
+  itemNode.parent = groupNode;
 
   return itemNode;
 }
@@ -210,6 +199,26 @@ export function getMostRecentItems(rootOrAnyNode: DataNode, limit: number): Data
       return createdB - createdA;
     })
     .slice(0, limit);
+}
+
+export function getAllPlantableItems(rootOrAnyNode: DataNode): DataNode[] {
+  const gameRoot = getGameRootFromAny(rootOrAnyNode);
+  const stashRoot = getPlayerStashRoot(gameRoot);
+
+  const plantableItems: DataNode[] = [];
+  const queue: DataNode[] = [stashRoot];
+
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const iidProp = current.getProperty(ITEM_PROPS.iid);
+    if (iidProp && current.getChild('Plantable')) {
+      plantableItems.push(current);
+      continue;
+    }
+    (current as any)._children?.forEach((c: DataNode) => queue.push(c));
+  }
+
+  return plantableItems;
 }
 
 

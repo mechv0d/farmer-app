@@ -6,12 +6,14 @@ import {
   getItemsByTypeId,
   getItemIconPath,
   removeItemFromStash,
+  addItemToStash,
 } from '../molot/StashService'
 import {
   readNumberProperty,
   readStringProperty,
   writeStringProperty,
 } from '../molot/DataNodeHelper'
+import { ItemCreator } from '../molot/ItemCreator'
 import { PanelIcon } from './PanelIcon'
 import { getRarityColor } from '../theme/RarityColors'
 
@@ -22,6 +24,10 @@ type StashModalProps = {
    * Callback для зачисления монет игроку при продаже предмета.
    */
   onItemSold?: (price: number) => void
+  /**
+   * Enable debug features like loot generation from items.
+   */
+  isDebug?: boolean
 }
 
 type ItemRowViewModel = {
@@ -79,7 +85,7 @@ function mapItemNodeToRow(root: DataNode, node: DataNode): ItemRowViewModel {
   }
 }
 
-export const StashModal = ({ isOpen, onClose, onItemSold }: StashModalProps) => {
+export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: StashModalProps) => {
   const [expandedTypeId, setExpandedTypeId] = useState<string | null>(null)
   // Локальный счетчик, чтобы форсировать перерисовку после изменений Molot-иерархии.
   const [, forceRefresh] = useState(0)
@@ -168,6 +174,18 @@ export const StashModal = ({ isOpen, onClose, onItemSold }: StashModalProps) => 
                         forceRefresh((v) => v + 1)
                       }
 
+                      const handleGenerateLoot = async () => {
+                        try {
+                          const drops = await ItemCreator.getInstance().generateDrops(node)
+                          for (const drop of drops) {
+                            addItemToStash(root, drop)
+                          }
+                          forceRefresh((v) => v + 1)
+                        } catch (error) {
+                          console.error('Error generating loot from item:', error)
+                        }
+                      }
+
                       return (
                         <div
                           key={row.iid}
@@ -178,6 +196,7 @@ export const StashModal = ({ isOpen, onClose, onItemSold }: StashModalProps) => 
                               <PanelIcon
                                 src={row.iconPath}
                                 alt={row.name}
+                                size={32}
                               />
                             ) : (
                               <div className="stash-item-row__icon-placeholder">
@@ -224,6 +243,15 @@ export const StashModal = ({ isOpen, onClose, onItemSold }: StashModalProps) => 
                                     onClick={handleSell}
                                   >
                                     Продать
+                                  </button>
+                                )}
+                                {isDebug && (
+                                  <button
+                                    type="button"
+                                    className="stash-item-row__debug-btn"
+                                    onClick={handleGenerateLoot}
+                                  >
+                                    [Debug] Создать лут из этого предмета
                                   </button>
                                 )}
                               </div>

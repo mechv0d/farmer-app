@@ -7,13 +7,6 @@ import { applyBodyBackgroundForPhase, type DayPhaseId } from '../theme/backgroun
 
 const TICK_INTERVAL_MS = 1000 / 30 // 30 тиков в секунду
 
-type TimeState = {
-  currentTime: number
-  dayCounter: number
-  phaseIndex: number
-  timeInTOD: number
-}
-
 // --- Molot DataNode integration ---
 // We use the global playerHierarchyRoot singleton and its "Time" child node
 // to store the same time data as properties, so any part of the app can
@@ -27,28 +20,29 @@ const timeNode = (() => {
   return node
 })()
 
+// Quick getters for DataNode properties
+const getCurrentTime = () => readNumberProperty(timeNode, 'currentTime', 0)
+const getDayCounter = () => readNumberProperty(timeNode, 'dayCounter', 1)
+const getPhaseIndex = () => readNumberProperty(timeNode, 'phaseIndex', 0)
+const getTimeInTOD = () => readNumberProperty(timeNode, 'timeInTOD', 0)
+
+// Quick setters
+const setCurrentTime = (value: number) => writeNumberProperty(timeNode, 'currentTime', value)
+const setDayCounter = (value: number) => writeNumberProperty(timeNode, 'dayCounter', value)
+const setPhaseIndex = (value: number) => writeNumberProperty(timeNode, 'phaseIndex', value)
+const setTimeInTOD = (value: number) => writeNumberProperty(timeNode, 'timeInTOD', value)
+
 // Apply correct background as early as possible, based on initial phase
-const initialPhaseIndexForBackground = (() => {
-  const phaseIndex = readNumberProperty(timeNode, 'phaseIndex', 0)
-  const clampedIndex = Math.min(Math.max(0, phaseIndex), DAY_PHASES.length - 1)
+;(() => {
+  const clampedIndex = Math.min(Math.max(0, getPhaseIndex()), DAY_PHASES.length - 1)
   const phaseId = DAY_PHASES[clampedIndex].id as DayPhaseId
   applyBodyBackgroundForPhase(phaseId)
-  return clampedIndex
 })()
-
-const readInitialTimeState = (): TimeState => {
-  return {
-    currentTime: readNumberProperty(timeNode, 'currentTime', 0),
-    dayCounter: readNumberProperty(timeNode, 'dayCounter', 1),
-    phaseIndex: readNumberProperty(timeNode, 'phaseIndex', initialPhaseIndexForBackground),
-    timeInTOD: readNumberProperty(timeNode, 'timeInTOD', 0),
-  }
-}
 
 const GameTimeContext = createContext<GameTimeContextType | undefined>(undefined)
 
 export const GameTimeProvider = ({ children }: { children: React.ReactNode }) => {
-  const [timeState, setTimeState] = useState<TimeState>(readInitialTimeState)
+  const [tick, setTick] = useState(0)
 
   const [speedMultiplier, setSpeedMultiplier] = useState<number>(DEFAULT_SPEED_MULTIPLIER)
   const [isPaused] = useState<boolean>(false)
@@ -61,47 +55,43 @@ export const GameTimeProvider = ({ children }: { children: React.ReactNode }) =>
 
       const delta = TICK_INTERVAL_MS * speedMultiplier
 
-      setTimeState((prev) => {
-        let { currentTime, dayCounter, phaseIndex, timeInTOD } = prev
+      // Read current values from DataNode
+      let currentTime = getCurrentTime()
+      let dayCounter = getDayCounter()
+      let phaseIndex = getPhaseIndex()
+      let timeInTOD = getTimeInTOD()
 
-        currentTime += delta
-        timeInTOD += delta
+      currentTime += delta
+      timeInTOD += delta
 
-        let currentPhase = DAY_PHASES[phaseIndex]
+      let currentPhase = DAY_PHASES[phaseIndex]
 
-        // Возможен переход через несколько фаз, но в нормальном режиме
-        // при небольшом delta обычно будет максимум один переход.
-        while (timeInTOD >= currentPhase.duration) {
-          timeInTOD -= currentPhase.duration
-          phaseIndex += 1
+      // Возможен переход через несколько фаз, но в нормальном режиме
+      // при небольшом delta обычно будет максимум один переход.
+      while (timeInTOD >= currentPhase.duration) {
+        timeInTOD -= currentPhase.duration
+        phaseIndex += 1
 
-          if (phaseIndex >= DAY_PHASES.length) {
-            phaseIndex = 0
-            dayCounter += 1
-          }
-
-          currentPhase = DAY_PHASES[phaseIndex]
+        if (phaseIndex >= DAY_PHASES.length) {
+          phaseIndex = 0
+          dayCounter += 1
         }
 
-        const newState: TimeState = {
-          currentTime,
-          dayCounter,
-          phaseIndex,
-          timeInTOD,
-        }
+        currentPhase = DAY_PHASES[phaseIndex]
+      }
 
-        // Sync to Molot Time node properties so they are globally visible
-        writeNumberProperty(timeNode, 'currentTime', newState.currentTime)
-        writeNumberProperty(timeNode, 'dayCounter', newState.dayCounter)
-        writeNumberProperty(timeNode, 'phaseIndex', newState.phaseIndex)
-        writeNumberProperty(timeNode, 'timeInTOD', newState.timeInTOD)
+      // Write updated values to DataNode
+      setCurrentTime(currentTime)
+      setDayCounter(dayCounter)
+      setPhaseIndex(phaseIndex)
+      setTimeInTOD(timeInTOD)
 
-        // Update body background when the phase changes
-        const phaseId = DAY_PHASES[newState.phaseIndex].id as DayPhaseId
-        applyBodyBackgroundForPhase(phaseId)
+      // Update body background when the phase changes
+      const phaseId = DAY_PHASES[phaseIndex].id as DayPhaseId
+      applyBodyBackgroundForPhase(phaseId)
 
-        return newState
-      })
+      // Trigger re-render
+      setTick(prev => prev + 1)
     }, TICK_INTERVAL_MS)
 
     return () => {
@@ -109,7 +99,7 @@ export const GameTimeProvider = ({ children }: { children: React.ReactNode }) =>
     }
   }, [speedMultiplier, isPaused])
 
-  const currentPhase = useMemo(() => DAY_PHASES[timeState.phaseIndex], [timeState.phaseIndex])
+  const currentPhase = useMemo(() => DAY_PHASES[getPhaseIndex()], [tick])
 
   const totalDayDuration = useMemo(
     () => DAY_PHASES.reduce((sum, phase) => sum + phase.duration, 0),
@@ -117,21 +107,23 @@ export const GameTimeProvider = ({ children }: { children: React.ReactNode }) =>
   )
 
   const dayProgress = useMemo(() => {
-    const completedPhasesDuration = DAY_PHASES.slice(0, timeState.phaseIndex).reduce(
+    const phaseIndex = getPhaseIndex()
+    const timeInTOD = getTimeInTOD()
+    const completedPhasesDuration = DAY_PHASES.slice(0, phaseIndex).reduce(
       (sum, phase) => sum + phase.duration,
       0
     )
 
-    const progress = (completedPhasesDuration + timeState.timeInTOD) / totalDayDuration
+    const progress = (completedPhasesDuration + timeInTOD) / totalDayDuration
     // ограничим от 0 до 1 на всякий случай
     return Math.min(1, Math.max(0, progress))
-  }, [timeState.phaseIndex, timeState.timeInTOD, totalDayDuration])
+  }, [tick, totalDayDuration])
 
   const contextValue: GameTimeContextType = {
-    currentTime: timeState.currentTime,
-    dayCounter: timeState.dayCounter,
+    currentTime: getCurrentTime(),
+    dayCounter: getDayCounter(),
     currentPhase,
-    timeInTOD: timeState.timeInTOD,
+    timeInTOD: getTimeInTOD(),
     dayProgress,
     speedMultiplier,
     setSpeedMultiplier,

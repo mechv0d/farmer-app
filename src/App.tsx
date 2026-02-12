@@ -10,19 +10,27 @@ import { TimeWidget } from './components/TimeWidget'
 import { MolotDebugTree } from './components/MolotDebugTree'
 import { PlayerStash } from './components/PlayerStash'
 import { StashModal } from './components/StashModal'
+import { PlantingModal } from './components/PlantingModal'
+import { FarmWindowSwitcher } from './components/FarmWindowSwitcher'
 import type { Dispatch, SetStateAction } from 'react'
 import type { FarmPlot, FarmState, PlayerState } from './types'
-import { HARVEST_REWARD, PLOT_UNLOCK_PRICE } from './constants'
+import { PLOT_UNLOCK_PRICE } from './constants'
 import { GameTimeProvider, useGameTime } from './hooks/useGameTime'
 import { getPlayerHierarchyRoot } from './molot/playerHierarchy'
 import type { DataNode } from './molot/DataNode'
-import { writeStringProperty } from './molot/DataNodeHelper'
+import { writeStringProperty, writeNumberProperty, readNumberProperty, readStringProperty } from './molot/DataNodeHelper'
+import { removeItemFromStash } from './molot/StashService'
+import { ItemCreator } from './molot/ItemCreator'
+import { capitalizeFirst } from './utils/ext'
+import { NodeTag } from './molot/NodeTag'
+import { getPlayerStashRoot } from './molot/StashService'
 
 type HandlePlotClickDeps = {
   farmState: FarmState
   setFarmState: Dispatch<SetStateAction<FarmState>>
   setPlayerState: Dispatch<SetStateAction<PlayerState>>
-  currentTime: number
+  setIsPlantingOpen: Dispatch<SetStateAction<boolean>>
+  setSelectedPlotId: Dispatch<SetStateAction<string | null>>
 }
 
 const getMolotPlotNodeById = (id: string): DataNode | null => {
@@ -38,7 +46,7 @@ const getMolotPlotNodeById = (id: string): DataNode | null => {
 }
 
 export const createHandlePlotClick =
-  ({ farmState, setFarmState, setPlayerState, currentTime }: HandlePlotClickDeps) =>
+  ({ farmState, setFarmState, setPlayerState, setIsPlantingOpen, setSelectedPlotId }: HandlePlotClickDeps) =>
   (id: string) => {
     const targetPlot = farmState.find((plot) => plot.id === id)
     if (!targetPlot) return
@@ -48,7 +56,7 @@ export const createHandlePlotClick =
     // 5.1. Клик по закрытому участку
     if (targetPlot.type === 'locked') {
       setPlayerState((prevPlayer) => {
-        if (prevPlayer.coins < PLOT_UNLOCK_PRICE) {
+        if (prevPlayer.money < PLOT_UNLOCK_PRICE) {
           // Недостаточно монет — ничего не покупаем
           return prevPlayer
         }
@@ -78,7 +86,8 @@ export const createHandlePlotClick =
 
         return {
           ...prevPlayer,
-          coins: prevPlayer.coins - PLOT_UNLOCK_PRICE,
+          money: prevPlayer.money - PLOT_UNLOCK_PRICE,
+          currentPlots: prevPlayer.currentPlots + 1,
         }
       })
 
@@ -87,28 +96,8 @@ export const createHandlePlotClick =
 
     // 5.2. Клик по пустому открытому участку
     if (targetPlot.type === 'field' && targetPlot.plantStatus === 'empty') {
-      setFarmState((prevFarmState) => {
-        const index = prevFarmState.findIndex((plot) => plot.id === id)
-        if (index === -1) return prevFarmState
-
-        const plot = prevFarmState[index]
-        if (plot.type !== 'field' || plot.plantStatus !== 'empty') return prevFarmState
-
-        const nextFarmState = [...prevFarmState]
-        const updatedPlot: FarmPlot = {
-          ...plot,
-          plantStatus: 'planted',
-          plantedAt: currentTime,
-        }
-        nextFarmState[index] = updatedPlot
-
-        if (molotPlotNode) {
-          writeStringProperty(molotPlotNode, 'Status', 'planted')
-        }
-
-        return nextFarmState
-      })
-
+      setSelectedPlotId(id)
+      setIsPlantingOpen(true)
       return
     }
 
@@ -131,33 +120,80 @@ export const createHandlePlotClick =
 
         if (molotPlotNode) {
           writeStringProperty(molotPlotNode, 'Status', 'empty')
+
+          // Generate drops from planted item
+          const anyNode = molotPlotNode as unknown as { _children?: DataNode[] }
+          const plantedItem = anyNode._children?.find((c: DataNode) => c.getChild('Plantable'))
+          if (plantedItem) {
+            const drops = ItemCreator.getInstance().generateDrops(plantedItem)
+            const gameRoot = getPlayerHierarchyRoot()
+            const stashRoot = getPlayerStashRoot(gameRoot)
+            for (const drop of drops) {
+              const typeId = readStringProperty(drop, 'TypeId', '')
+              const groupName = capitalizeFirst(typeId)
+              const groupNode = stashRoot.getChild(groupName) ?? stashRoot.addChildWithName(groupName, NodeTag.Item)
+              groupNode.addChild(drop)
+            }
+            molotPlotNode.removeChild(plantedItem)
+          }
         }
 
         return nextFarmState
       })
 
-      setPlayerState((prevPlayer) => ({
-        ...prevPlayer,
-        harvested: prevPlayer.harvested + 1,
-        coins: prevPlayer.coins + HARVEST_REWARD,
-      }))
+      // addMoney(HARVEST_REWARD) // Removed, using ItemCreator instead
     }
   }
 
 function AppContent() {
   const { farmState, setFarmState } = useFarmState()
-  const { playerState, setPlayerState } = usePlayerState()
+  const { playerState, setPlayerState, addMoney } = usePlayerState()
   const { currentTime } = useGameTime()
   const [isDebugOpen, setIsDebugOpen] = useState(false)
   const [isStashOpen, setIsStashOpen] = useState(false)
+  const [isPlantingOpen, setIsPlantingOpen] = useState(false)
+  const [selectedPlotId, setSelectedPlotId] = useState<string | null>(null)
+  const [activeWindow, setActiveWindow] = useState<'farm' | 'stable'>('farm')
 
   usePlantGrowth({ setFarmState })
+
+  const handlePlant = (itemNode: DataNode) => {
+    if (!selectedPlotId) return
+
+    const iid = readNumberProperty(itemNode, 'iid', 0)
+    removeItemFromStash(getPlayerHierarchyRoot(), iid)
+
+    const plotNode = getMolotPlotNodeById(selectedPlotId)
+    if (!plotNode) return
+
+    // Move item to plot
+    itemNode.parent?.removeChild(itemNode)
+    plotNode.addChild(itemNode)
+
+    // Set growth time
+    const plantable = itemNode.getChild('Plantable')
+    const growthTime = plantable ? readNumberProperty(plantable, 'GrowthTime', 0) : 0
+    writeNumberProperty(plotNode, 'GrowthTime', growthTime)
+
+    // Set status and plantedAt
+    writeStringProperty(plotNode, 'Status', 'planted')
+
+    setFarmState(prev => {
+      const index = prev.findIndex(p => p.id === selectedPlotId)
+      if (index === -1) return prev
+      const updated: FarmPlot = { ...prev[index], plantStatus: 'planted', plantedAt: currentTime }
+      const next = [...prev]
+      next[index] = updated
+      return next
+    })
+  }
 
   const handlePlotClick = createHandlePlotClick({
     farmState,
     setFarmState,
     setPlayerState,
-    currentTime,
+    setIsPlantingOpen,
+    setSelectedPlotId,
   })
 
   return (
@@ -184,13 +220,25 @@ function AppContent() {
       <TimeWidget />
       <TimeControls />
 
+      <FarmWindowSwitcher activeWindow={activeWindow} setActiveWindow={setActiveWindow} />
+
       <section>
-        <h2>Ферма</h2>
-        <FarmGrid
-          farmState={farmState}
-          onPlotClick={handlePlotClick}
-          canAffordUnlock={playerState.coins >= PLOT_UNLOCK_PRICE}
-        />
+        {activeWindow === 'farm' && (
+          <>
+            <h2>Ферма</h2>
+            <FarmGrid
+              farmState={farmState}
+              onPlotClick={handlePlotClick}
+              canAffordUnlock={playerState.money >= PLOT_UNLOCK_PRICE}
+            />
+          </>
+        )}
+        {activeWindow === 'stable' && (
+          <>
+            <h2>Стойла</h2>
+            <div>StablePanel placeholder</div>
+          </>
+        )}
       </section>
 
       {isDebugOpen && (
@@ -214,12 +262,15 @@ function AppContent() {
       <StashModal
         isOpen={isStashOpen}
         onClose={() => setIsStashOpen(false)}
-        onItemSold={(price) =>
-          setPlayerState((prev) => ({
-            ...prev,
-            coins: prev.coins + price,
-          }))
-        }
+        onItemSold={(price) => addMoney(price)}
+        isDebug={true}
+      />
+
+      <PlantingModal
+        isOpen={isPlantingOpen}
+        onClose={() => setIsPlantingOpen(false)}
+        plotId={selectedPlotId || ''}
+        onPlant={handlePlant}
       />
     </div>
   )

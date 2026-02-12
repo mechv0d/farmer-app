@@ -16,8 +16,8 @@ export type FarmPlot = {
 export type FarmState = FarmPlot[]
 
 export type PlayerState = {
-  coins: number
-  harvested: number
+  money: number
+  currentPlots: number
 }
 
 // --- Система игрового времени ---
