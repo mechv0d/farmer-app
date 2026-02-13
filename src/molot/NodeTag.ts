@@ -11,6 +11,7 @@ export const NodeTag = {
   Item: "Item",
   World: "World",
   Options: "Options",
+  Building: "Building",
 } as const;
 
 export type NodeTag = (typeof NodeTag)[keyof typeof NodeTag];

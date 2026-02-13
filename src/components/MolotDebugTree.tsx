@@ -21,8 +21,7 @@ type TreeNodeProps = {
 };
 
 const getNodeChildren = (node: DataNode): DataNode[] => {
-  // TypeScript-level private, but available at runtime – debug-only access.
-  return ((node as unknown as { _children?: DataNode[] })._children ?? []).slice();
+  return node.getAllChildren();
 };
 
 const formatTag = (tag: NodeTag): string => {

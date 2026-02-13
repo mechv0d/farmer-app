@@ -29,8 +29,7 @@ export const FarmPlotCell = ({ plotNode, plotId, onClick, canAffordUnlock }: Far
     isLocked || rawStatus === 'empty' ? 'empty' : rawStatus
 
   const root = getPlayerHierarchyRoot()
-  const anyNode = plotNode as unknown as { _children?: DataNode[] }
-  const plantedItem = plantStatus !== 'empty' ? anyNode._children?.find((c: DataNode) => c.getChild('Plantable')) : undefined
+  const plantedItem = plantStatus !== 'empty' ? plotNode.getAllChildren().find((c: DataNode) => c.getChild('Plantable')) : undefined
   const plantedName = plantedItem ? readStringProperty(plantedItem, 'Name', 'Planted Item') : ''
 
   const priceProp = ensureNumberProperty(plotNode, 'Price', 0)
@@ -52,19 +51,19 @@ export const FarmPlotCell = ({ plotNode, plotId, onClick, canAffordUnlock }: Far
       title = 'Пустой участок — нажмите, чтобы посадить'
     }
     if (plantStatus === 'planted') {
-      iconSrc = plantedItem ? getItemIconPath(root, plantedItem) : '/potato_0.png'
+      iconSrc = plantedItem ? getItemIconPath(plantedItem) : '/potato_0.png'
       iconAlt = plantedItem ? plantedName : 'Картофель только посажен'
       title = plantedItem ? `${plantedName} — Семя посажено — подождите, пока вырастет` : 'Картофель только посажен — подождите, пока вырастет'
       growthPercent = 33
     }
     if (plantStatus === 'growing') {
-      iconSrc = plantedItem ? getItemIconPath(root, plantedItem) : '/potato_1.png'
+      iconSrc = plantedItem ? getItemIconPath(plantedItem) : '/potato_1.png'
       iconAlt = plantedItem ? plantedName : 'Картофель подрос'
       title = plantedItem ? `${plantedName} — Растение растёт...` : 'Картофель подрос — растёт...'
       growthPercent = 66
     }
     if (plantStatus === 'ready') {
-      iconSrc = plantedItem ? getItemIconPath(root, plantedItem) : '/potato_2.png'
+      iconSrc = plantedItem ? getItemIconPath(plantedItem) : '/potato_2.png'
       iconAlt = plantedItem ? plantedName : 'Картофель созрел'
       title = plantedItem ? `${plantedName} — Урожай готов — нажмите, чтобы собрать` : 'Картофель созрел — нажмите, чтобы собрать'
       growthPercent = 100

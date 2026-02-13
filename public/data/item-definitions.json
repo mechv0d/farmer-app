@@ -1,0 +1,66 @@
+[
+  {
+    "typeId": "potato",
+    "name": "Картофель",
+    "iconPath": "assets/icons/potato.png",
+    "maxRarity": 5,
+    "prices": {
+      "1": 10,
+      "2": 15,
+      "3": 20,
+      "4": 25,
+      "5": 30
+    }
+  },
+  {
+    "typeId": "cow",
+    "name": "Корова",
+    "iconPath": "assets/icons/cow.png",
+    "maxRarity": 3,
+    "prices": {
+      "1": 250,
+      "2": 400,
+      "3": 600
+    }
+  },
+  {
+    "typeId": "hay",
+    "name": "Сено",
+    "iconPath": "assets/icons/hay.png",
+    "maxRarity": 1,
+    "prices": {
+      "1": 5
+    }
+  },
+  {
+    "typeId": "egg",
+    "name": "Яйцо",
+    "iconPath": "assets/icons/egg.png",
+    "maxRarity": 3,
+    "prices": {
+      "1": 10,
+      "2": 20,
+      "3": 30
+    }
+  },
+  {
+    "typeId": "seed",
+    "name": "Зерно",
+    "iconPath": "assets/icons/seed.png",
+    "maxRarity": 1,
+    "prices": {
+      "1": 1
+    }
+  },
+  {
+    "typeId": "silo",
+    "name": "Силосная башня",
+    "iconPath": "assets/icons/silo.png",
+    "maxRarity": 3,
+    "prices": {
+      "1": 1000,
+      "2": 1500,
+      "3": 2000
+    }
+  }
+]

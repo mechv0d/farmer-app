@@ -10,6 +10,8 @@ export const PLOT_UNLOCK_PRICE = 100
 // Награда за сбор урожая (в монетах)
 export const HARVEST_REWARD = 10
 
+export const ANIMAL_ITEM_PREFIX = 'AnimalItem_'
+
 // Количество выводимых последних предметов в инвентаре
 export const RECENT_ITEMS_COUNT = 6
 

@@ -1,5 +1,4 @@
 import { useState, type MouseEvent } from 'react'
-import { getPlayerHierarchyRoot } from '../molot/playerHierarchy'
 import type { DataNode } from '../molot/DataNode'
 import { PanelIcon } from './PanelIcon'
 import { getMostRecentItems, getItemIconPath } from '../molot/StashService'
@@ -84,7 +83,7 @@ const StashItem = ({ item }: { item: StashItemViewModel }) => {
 }
 
 // --- Основной компонент ---
-function mapItemNodeToViewModel(root: DataNode, node: DataNode): StashItemViewModel {
+function mapItemNodeToViewModel(node: DataNode): StashItemViewModel {
   const iid = readNumberProperty(node, 'iid', 0)
   const name = readStringProperty(node, 'Name', `Item #${iid}`)
   const rarityLvl = readNumberProperty(node, 'RarityLvl', 1)
@@ -94,15 +93,14 @@ function mapItemNodeToViewModel(root: DataNode, node: DataNode): StashItemViewMo
 
   const sellable = sellableStr === 'true'
   const tradeLocked = tradeLockedStr === 'true'
-  const iconPath = getItemIconPath(root, node)
+  const iconPath = getItemIconPath(node)
 
   return { iid, name, rarityLvl, price, sellable, tradeLocked, iconPath }
 }
 
 export const PlayerStash = ({ onOpenStash }: PlayerStashProps) => {
-  const root = getPlayerHierarchyRoot()
-  const recentNodes = getMostRecentItems(root, RECENT_ITEMS_COUNT)
-  const items = recentNodes.map((n) => mapItemNodeToViewModel(root, n))
+  const recentNodes = getMostRecentItems(RECENT_ITEMS_COUNT)
+  const items = recentNodes.map((n) => mapItemNodeToViewModel(n))
 
   const handleQuickSellClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()

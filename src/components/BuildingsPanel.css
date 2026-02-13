@@ -1,0 +1,306 @@
+/* Buildings Panel Styles - основанные на App.css */
+
+.buildings-panel {
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  text-align: left;
+}
+
+.buildings-panel h2 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.6),
+    0 4px 8px rgba(0, 0, 0, 0.7);
+  color: #fff;
+}
+
+.buildings-panel__empty {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.85;
+  color: #fff;
+  text-align: center;
+  padding: 2rem;
+}
+
+.buildings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Building Card Styles */
+.building-card {
+  box-sizing: border-box;
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 600px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out,
+    border-color 120ms ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+.building-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent);
+  pointer-events: none;
+}
+
+.building-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* Building Icon */
+.building-card__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.building-card__icon img {
+  width: 20px;
+  height: auto;
+}
+
+.building-card__icon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+  pointer-events: none;
+}
+
+/* Building Info */
+.building-card__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.building-card__name {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.4),
+    0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.building-card__rarity {
+  font-size: 14px;
+  color: #fff;
+  opacity: 0.9;
+}
+
+.building-card__storage {
+  font-size: 14px;
+  color: #fff;
+  opacity: 0.85;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.building-card__storage-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.building-card__storage-label {
+  font-weight: 500;
+}
+
+.building-card__storage-values {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.building-card__storage-progress {
+  width: 100px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid transparent;
+}
+
+.building-card__storage-progress-bar {
+  height: 100%;
+  border-radius: 0;
+  transition: width 300ms ease-out, background 200ms ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+.building-card__storage-progress-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), transparent);
+  pointer-events: none;
+}
+
+/* Destroy Button */
+.building-card__destroy-btn {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: white;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.4),
+    0 2px 4px rgba(0, 0, 0, 0.6);
+  transition:
+    background 120ms ease-out,
+    transform 80ms ease-out,
+    box-shadow 120ms ease-out,
+    border-color 120ms ease-out;
+  box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+}
+
+.building-card__destroy-btn:hover {
+  background: linear-gradient(135deg, #f97373, #dc2626);
+  border-color: rgba(248, 113, 113, 0.6);
+  box-shadow: 0 6px 12px rgba(239, 68, 68, 0.4);
+  transform: translateY(-1px);
+}
+
+.building-card__destroy-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);
+}
+
+/* Confirmation Dialog */
+.building-confirm-dialog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.building-confirm-dialog__content {
+  background: #020617;
+  color: #fff;
+  padding: 2rem;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  max-width: 400px;
+  width: 90%;
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(15, 23, 42, 0.9);
+}
+
+.building-confirm-dialog__title {
+  margin: 0 0 1rem 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.building-confirm-dialog__message {
+  margin: 0 0 1.5rem 0;
+  line-height: 1.5;
+  color: #e5e7eb;
+}
+
+.building-confirm-dialog__actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+.building-confirm-dialog__btn {
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background 120ms ease-out,
+    transform 80ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.building-confirm-dialog__btn--cancel {
+  background: rgba(0, 0, 0, 0.35);
+  color: #f9fafb;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.building-confirm-dialog__btn--cancel:hover {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.building-confirm-dialog__btn--confirm {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: white;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+}
+
+.building-confirm-dialog__btn--confirm:hover {
+  background: linear-gradient(135deg, #f97373, #dc2626);
+  border-color: rgba(248, 113, 113, 0.6);
+  box-shadow: 0 6px 12px rgba(239, 68, 68, 0.4);
+  transform: translateY(-1px);
+}
+
+.building-confirm-dialog__btn:active {
+  transform: translateY(0);
+}

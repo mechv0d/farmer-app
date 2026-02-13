@@ -15,6 +15,7 @@ export type FarmPlot = {
 
 export type FarmState = FarmPlot[]
 
+// Player stats computed from DataNode Player.Stats
 export type PlayerState = {
   money: number
   currentPlots: number

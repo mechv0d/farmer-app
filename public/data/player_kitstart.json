@@ -1,5 +1,10 @@
 [
-  {
+   {
+    "fullName": "Items",
+    "tag": "Item",
+    "properties": [],
+    "children": [
+       {
     "fullName": "Game.Player.Stash.Potato.101",
     "tag": "Item",
     "properties": [
@@ -225,7 +230,7 @@
       },
       {
         "key": "TradeLocked",
-        "value": "false",
+        "value": "true",
         "typeName": "String"
       },
       {
@@ -255,17 +260,133 @@
             "typeName": "Number"
           },
           {
-            "key": "OutputTime",
-            "value": 1000,
-            "typeName": "Number"
+            "key": "OutputCount",
+            "value": "1-2",
+            "typeName": "String"
           },
           {
             "key": "OutputItemTypeId",
             "value": "milk",
             "typeName": "String"
+          },
+          {
+            "key": "OutputIsSellable",
+            "value": "true",
+            "typeName": "String"
+          },
+          {
+            "key": "OutputCustomIcon",
+            "value": "undefined",
+            "typeName": "String"
+          },
+          {
+            "key": "InputItemTypeId",
+            "value": "hay",
+            "typeName": "String"
+          },
+          {
+            "key": "InputItemCount",
+            "value": "1",
+            "typeName": "String"
           }
         ],
         "children": []
+      }
+    ]
+  }
+    ]
+  },
+  {
+    "fullName": "Buildings",
+    "tag": "Building",
+    "properties": [],
+    "children": [
+      {
+        "fullName": "Game.Player.Buildings.301",
+        "tag": "Building",
+        "properties": [
+          {
+            "key": "iid",
+            "value": 301,
+            "typeName": "Number"
+          },
+          {
+            "key": "TypeId",
+            "value": "feeder_s",
+            "typeName": "String"
+          },
+          {
+            "key": "Name",
+            "value": "Простая кормушка",
+            "typeName": "String"
+          },
+          {
+            "key": "Sellable",
+            "value": "true",
+            "typeName": "String"
+          },
+          {
+            "key": "Price",
+            "value": 50,
+            "typeName": "Number"
+          },
+          {
+            "key": "TradeLocked",
+            "value": "true",
+            "typeName": "String"
+          },
+          {
+            "key": "RarityLvl",
+            "value": 1,
+            "typeName": "Number"
+          },
+          {
+            "key": "CustomIcon",
+            "value": "undefined",
+            "typeName": "String"
+          },
+          {
+            "key": "CreatedAt",
+            "value": "2026-02-12T13:41:11.664Z",
+            "typeName": "DateTime"
+          }
+        ],
+        "children": [
+          {
+            "fullName": "Game.Player.Buildings.301.Building",
+            "tag": "Building",
+            "properties": [
+              {
+                "key": "DestroyAward",
+                "value": 5,
+                "typeName": "Number"
+              }
+            ],
+            "children": []
+          },
+          {
+            "fullName": "Game.Player.Buildings.301.Storage",
+            "tag": "Building",
+            "properties": [
+              {
+                "key": "ItemTypeId",
+                "value": "seed",
+                "typeName": "String"
+              },
+              {
+                "key": "MaxCount",
+                "value": 10,
+                "typeName": "Number"
+              },
+              {
+                "key": "CurrentCount",
+                "value": 6,
+                "typeName": "Number"
+              }
+            ],
+            "children": []
+          }
+        ]
       }
     ]
   }

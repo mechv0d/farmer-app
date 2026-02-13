@@ -11,7 +11,7 @@
 //   10: '#FFCA28', // легендарный
 // }
 
-const RARITY_COLORS_MAP: Record<number, string> = {
+const ITEM_RARITY_COLORS_MAP: Record<number, string> = {
   1: '#B0BEC5', // обычный
   2: '#9CCC65',
   3: '#42A5F5',
@@ -24,10 +24,48 @@ const RARITY_COLORS_MAP: Record<number, string> = {
   10: '#FFCA28', // легендарный
 }
 
-export const RARITY_COLORS = RARITY_COLORS_MAP
+export const ITEM_RARITY_COLORS = ITEM_RARITY_COLORS_MAP
+
+const ANIMAL_RARITY_COLORS_MAP: Record<number, string> = {
+  1: '#81C784', // обычный
+  2: '#4CAF50',
+  3: '#2196F3',
+  4: '#9C27B0',
+  5: '#FF9800',
+  6: '#E91E63',
+  7: '#F44336',
+  8: '#795548',
+  9: '#607D8B',
+  10: '#FFD700', // легендарный
+}
+
+export const ANIMAL_RARITY_COLORS = ANIMAL_RARITY_COLORS_MAP
+
+const BUILDING_RARITY_COLORS_MAP: Record<number, string> = {
+  1: '#9CCC65', // обычный
+  2: '#AB47BC',
+  3: '#FF5722',
+  4: '#673AB7',
+  5: '#FF5722',
+  6: '#C2185B',
+  7: '#D32F2F',
+  8: '#5D4037',
+  9: '#455A64',
+  10: '#FFC107', // легендарный
+}
+
+export const BUILDING_RARITY_COLORS = BUILDING_RARITY_COLORS_MAP
 
 export function getRarityColor(rarityLvl: number): string {
-  return RARITY_COLORS[rarityLvl] ?? '#FFFFFF'
+  return ITEM_RARITY_COLORS[rarityLvl] ?? '#FFFFFF'
+}
+
+export function getBuildingRarityColor(rarityLvl: number): string {
+  return BUILDING_RARITY_COLORS[rarityLvl] ?? '#9E9E9E'
+}
+
+export function getAnimalRarityColor(rarityLvl: number): string {
+  return ANIMAL_RARITY_COLORS[rarityLvl] ?? '#81C784'
 }
 
 

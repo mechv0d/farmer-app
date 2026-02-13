@@ -1,6 +1,7 @@
 import { DataNode } from "./DataNode";
 import { NodeTag } from "./NodeTag";
-import { readNumberProperty, readStringProperty, writeNumberProperty, writeDateTimeProperty } from "./DataNodeHelper";
+import { readNumberProperty, readStringProperty, writeNumberProperty, writeDateTimeProperty, writeStringProperty, calculateDropCount, propertyIsValidCountString } from "./DataNodeHelper";
+import { getPriceByRarity } from "./ItemDefinitions";
 
 /**
  * Singleton ItemCreator responsible for generating loot drops based on source items.
@@ -114,7 +115,7 @@ export class ItemCreator {
     const countStr = readStringProperty(chanceNode, "Count", "1");
     const rarityAdd = readNumberProperty(chanceNode, "TargetItemRarityAdd", 0);
 
-    const count = this.calculateDropCount(countStr);
+    const count = calculateDropCount(countStr);
     const targetRarity = this.clampRarity(sourceRarity + rarityAdd);
 
     // Create items
@@ -146,7 +147,7 @@ export class ItemCreator {
       }
 
       const countStr = readStringProperty(chance, "Count", "");
-      if (!this.isValidCountString(countStr)) {
+      if (!propertyIsValidCountString(chance, "Count")) {
         console.warn(`ItemCreator: Invalid count string: ${countStr}`);
         return false;
       }
@@ -189,23 +190,6 @@ export class ItemCreator {
     return [Math.max(1, min), Math.min(5, max)];
   }
 
-  private calculateDropCount(countStr: string): number {
-    if (!countStr.includes("-")) {
-      const fixed = parseInt(countStr, 10);
-      return isNaN(fixed) || fixed < 1 ? 1 : fixed;
-    }
-
-    const parts = countStr.split("-");
-    if (parts.length !== 2) return 1;
-
-    const min = parseInt(parts[0].trim(), 10);
-    const max = parseInt(parts[1].trim(), 10);
-
-    if (isNaN(min) || isNaN(max) || min > max || min < 1) return 1;
-
-    return this.generateRandomInt(min, max);
-  }
-
   private clampRarity(rarity: number): number {
     return Math.max(1, Math.min(5, Math.round(rarity)));
   }
@@ -213,23 +197,6 @@ export class ItemCreator {
   private isRarityInRange(rarity: number, rangeStr: string): boolean {
     const [min, max] = this.parseRarityRange(rangeStr);
     return rarity >= min && rarity <= max;
-  }
-
-  private isValidCountString(countStr: string): boolean {
-    if (!countStr) return false;
-
-    if (!countStr.includes("-")) {
-      const num = parseInt(countStr, 10);
-      return !isNaN(num) && num > 0;
-    }
-
-    const parts = countStr.split("-");
-    if (parts.length !== 2) return false;
-
-    const min = parseInt(parts[0].trim(), 10);
-    const max = parseInt(parts[1].trim(), 10);
-
-    return !isNaN(min) && !isNaN(max) && min <= max && min > 0;
   }
 
   // Lookup Methods
@@ -287,11 +254,18 @@ export class ItemCreator {
     const iid = this.getNextIid();
     const itemNode = new DataNode(iid.toString(), undefined, NodeTag.Item);
 
-    // Copy base properties from loot table
-    this.copyProperties(lootTable, itemNode);
+    // Copy base properties from loot table (excluding Price)
+    this.copyPropertiesExcludingPrice(lootTable, itemNode);
 
-    // Override with rarity-specific properties
-    this.mergeItemProperties(itemNode, rarityTemplate);
+    // Override with rarity-specific properties (excluding Price)
+    this.mergeItemPropertiesExcludingPrice(itemNode, rarityTemplate);
+
+    // Set price from item definitions based on TypeId and rarity
+    const typeId = readStringProperty(lootTable, "TypeId", "");
+    if (typeId) {
+      const price = getPriceByRarity(typeId, clampedRarity);
+      writeNumberProperty(itemNode, "Price", price);
+    }
 
     // Set instance-specific properties
     writeNumberProperty(itemNode, "iid", iid);
@@ -301,12 +275,11 @@ export class ItemCreator {
     // Clone ExtraNodes children to the item
     const extraNodes = lootTable.getChild('ExtraNodes');
     if (extraNodes) {
-      const anyExtra = extraNodes as unknown as { _children?: DataNode[] };
-      const children = anyExtra._children || [];
+      const children = extraNodes.getAllChildren();
       for (const child of children) {
         child.cloneAndAddTo(itemNode);
       }
-      // console.log('Item children after cloning:', (itemNode as unknown as { _children: DataNode[] })._children.length);
+      // console.log('Item children after cloning:', itemNode.getAllChildren().length);
     }
 
     // Ensure required properties
@@ -317,15 +290,19 @@ export class ItemCreator {
     return itemNode;
   }
 
-  private mergeItemProperties(targetNode: DataNode, sourceNode: DataNode): void {
+  private mergeItemPropertiesExcludingPrice(targetNode: DataNode, sourceNode: DataNode): void {
     for (const prop of sourceNode.properties) {
-      targetNode.addProperty(prop);
+      if (prop.key !== "Price") {
+        targetNode.addProperty(prop);
+      }
     }
   }
 
-  private copyProperties(sourceNode: DataNode, targetNode: DataNode): void {
+  private copyPropertiesExcludingPrice(sourceNode: DataNode, targetNode: DataNode): void {
     for (const prop of sourceNode.properties) {
-      targetNode.addProperty(prop);
+      if (prop.key !== "Price") {
+        targetNode.addProperty(prop);
+      }
     }
   }
 
@@ -335,11 +312,154 @@ export class ItemCreator {
     return Math.random(); // 0.0 to <1.0
   }
 
-  private generateRandomInt(min: number, max: number): number {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-  }
-
   private getNextIid(): number {
     return this.nextIid++;
+  }
+
+  /**
+   * Creates a new item DataNode from raw parameters.
+   * @param namePrefix Optional prefix for the item name
+   * @param typeId The type identifier of the item
+   * @param name The display name of the item
+   * @param sellable Whether the item can be sold
+   * @param price The price of the item
+   * @param rarityLvl The rarity level of the item
+   * @param customIcon Custom icon identifier (optional)
+   * @returns A new DataNode representing the item
+   */
+  public createItemFromRaw(
+    namePrefix: string = "",
+    typeId: string,
+    name: string,
+    sellable: boolean,
+    price: number,
+    rarityLvl: number,
+    customIcon?: string
+  ): DataNode {
+    const iid = this.getNextIid();
+    const itemNode = new DataNode(namePrefix + iid.toString(), undefined, NodeTag.Item);
+
+    // Set instance-specific properties
+    writeNumberProperty(itemNode, "iid", iid);
+    writeStringProperty(itemNode, "TypeId", typeId);
+    writeStringProperty(itemNode, "Name", name);
+    writeStringProperty(itemNode, "Sellable", sellable.toString());
+    writeNumberProperty(itemNode, "Price", price);
+    writeStringProperty(itemNode, "TradeLocked", "false");
+    writeNumberProperty(itemNode, "RarityLvl", rarityLvl);
+    writeStringProperty(itemNode, "CustomIcon", customIcon || "undefined");
+    writeDateTimeProperty(itemNode, "CreatedAt", new Date());
+
+    return itemNode;
+  }
+
+  /**
+   * Adds a Plantable child node to an existing item.
+   * @param itemNode The parent item node
+   * @param growthTime The time required for growth in milliseconds
+   * @returns The created Plantable child node
+   */
+  public addPlantableToItem(itemNode: DataNode, growthTime: number): DataNode {
+    const plantableNode = itemNode.addChildWithName("Plantable", NodeTag.Item);
+    
+    writeNumberProperty(plantableNode, "GrowthTime", growthTime);
+    
+    return plantableNode;
+  }
+
+  /**
+   * Adds an Animal child node to an existing item.
+   * @param itemNode The parent item node
+   * @param size The size of the animal
+   * @param outputCount The count range of outputs (e.g., "1-2")
+   * @param outputItemTypeId The type ID of the output item
+   * @param outputIsSellable Whether the output item is sellable
+   * @param outputCustomIcon Custom icon for the output item
+   * @param inputItemTypeId The type ID of the required input item
+   * @param inputItemCount The count of required input items
+   * @returns The created Animal child node
+   */
+  public addAnimalToItem(
+    itemNode: DataNode,
+    size: number,
+    outputCount: string,
+    outputItemTypeId: string,
+    outputIsSellable: boolean,
+    outputCustomIcon: string,
+    inputItemTypeId: string,
+    inputItemCount: string
+  ): DataNode {
+    const animalNode = itemNode.addChildWithName("Animal", NodeTag.Item);
+    
+    writeNumberProperty(animalNode, "Size", size);
+    writeStringProperty(animalNode, "OutputCount", outputCount);
+    writeStringProperty(animalNode, "OutputItemTypeId", outputItemTypeId);
+    writeStringProperty(animalNode, "OutputIsSellable", outputIsSellable.toString());
+    writeStringProperty(animalNode, "OutputCustomIcon", outputCustomIcon);
+    writeStringProperty(animalNode, "InputItemTypeId", inputItemTypeId);
+    writeStringProperty(animalNode, "InputItemCount", inputItemCount);
+    
+    return animalNode;
+  }
+
+  // Type checking methods
+
+  /**
+   * Checks if a DataNode is an item (has basic item properties)
+   * @param other The DataNode to check
+   * @returns true if the node is an item
+   */
+  public static nodeIsItem(other: DataNode): boolean {
+    return other.tag === NodeTag.Item && 
+           readStringProperty(other, 'TypeId', '') !== '' &&
+           readStringProperty(other, 'Name', '') !== '';
+  }
+
+  /**
+   * Checks if a DataNode is an animal (item with Animal subnode)
+   * @param other The DataNode to check
+   * @returns true if the node is an animal
+   */
+  public static nodeIsAnimal(other: DataNode): boolean {
+    if (!this.nodeIsItem(other)) return false;
+    
+    const children = other.getAllChildren();
+    return children.some(child => child.localName === 'Animal');
+  }
+
+  /**
+   * Checks if a DataNode is a stable (item with Stable subnode)
+   * @param other The DataNode to check
+   * @returns true if the node is a stable
+   */
+  public static nodeIsStable(other: DataNode): boolean {
+    if (!this.nodeIsItem(other)) return false;
+    
+    const children = other.getAllChildren();
+    return children.some(child => child.localName === 'Stable');
+  }
+
+  /**
+   * Checks if a DataNode is plantable (item with Plantable subnode)
+   * @param other The DataNode to check
+   * @returns true if the node is plantable
+   */
+  public static nodeIsPlantable(other: DataNode): boolean {
+    if (!this.nodeIsItem(other)) return false;
+    
+    const children = other.getAllChildren();
+    return children.some(child => child.localName === 'Plantable');
+  }
+
+  /**
+   * Checks if a DataNode is a building (item with Building subnode)
+   * @param other The DataNode to check
+   * @returns true if the node is a building
+   */
+  public static nodeIsBuilding(other: DataNode): boolean {
+    if (!this.nodeIsItem(other)) return false;
+    
+    const children = other.getAllChildren();
+    return children.some(child => child.localName === 'Building');
   }
 }

@@ -1,6 +1,4 @@
 import { DataNode } from "./DataNode";
-import { NodeTag } from "./NodeTag";
-import { capitalizeFirst } from "../utils/ext";
 import {
   ensureDateTimeProperty,
   readNumberProperty,
@@ -9,9 +7,27 @@ import {
   writeStringProperty,
 } from "./DataNodeHelper";
 import { hasDef, ITEM_DEFINITIONS } from "./ItemDefinitions";
+import { getPlayerHierarchyRoot } from "./playerHierarchy";
+import { capitalizeFirst } from "../utils/ext";
+import { NodeTag } from "./NodeTag";
 
 const NEXT_IID_START = 1000;
 let nextIid = NEXT_IID_START;
+
+let STASH_NODE: DataNode | null = null
+let GAME_ROOT: DataNode | null = null
+
+export function initStashService(gameRoot: DataNode): void {
+  GAME_ROOT = gameRoot;
+}
+
+function getStashNode(gameRoot?: DataNode): DataNode {
+  if (!STASH_NODE) {
+    const root = gameRoot || GAME_ROOT || getPlayerHierarchyRoot();
+    STASH_NODE = setPlayerStashRoot(root);
+  }
+  return STASH_NODE;
+}
 
 const ITEM_PROPS = {
   iid: "iid",
@@ -25,20 +41,7 @@ const ITEM_PROPS = {
   createdAt: "CreatedAt",
 } as const;
 
-function getGameRootFromAny(node: DataNode): DataNode {
-  let current: DataNode | undefined = node;
-  while (current?.parent) {
-    current = current.parent;
-  }
-  return current ?? node;
-}
-
-function getItemTypesRoot(gameRoot: DataNode): DataNode | null {
-  const itemTypes = gameRoot.getChild("ItemTypes");
-  return itemTypes ?? null;
-}
-
-export function getPlayerStashRoot(gameRoot: DataNode): DataNode {
+function setPlayerStashRoot(gameRoot: DataNode): DataNode {
   const player = gameRoot.getChild("Player") ?? gameRoot.addChildWithName("Player", NodeTag.Player);
   const stash =
     player.getChild("Stash") ??
@@ -46,22 +49,31 @@ export function getPlayerStashRoot(gameRoot: DataNode): DataNode {
   return stash;
 }
 
-function assertItemTypeExists(typeId: string, gameRoot: DataNode): void {
-  const registry = getItemTypesRoot(gameRoot);
+export function getPlayerStashRoot(): DataNode {
+  return GAME_ROOT?.getChild("Player")?.getChild("Stash") ?? getPlayerHierarchyRoot().getChild("Player")?.getChild("Stash")!;
+}
+
+function assertItemTypeExists(typeId: string): void {
   const exists = hasDef(typeId);
-  if (!exists || !registry?.getChildWithProperty("TypeId", typeId)) {
-    // eslint-disable-next-line no-console
+  if (!exists) {
     console.warn(`[StashService] Unknown item typeId '${typeId}'`);
   }
 }
 
-export function addItemToStash(rootOrAnyNode: DataNode, itemNode: DataNode): DataNode {
-  const gameRoot = getGameRootFromAny(rootOrAnyNode);
+function getItemTypesRoot(): DataNode | null {
+  const itemTypes = GAME_ROOT?.getChild("ItemTypes");
+  return itemTypes ?? null;
+}
 
+// THIS SHOULD ONLY RECEIVE ONE FUCKING ITEM NODE.
+// DO NOT FUCKING TOUCH IT, MACHINE
+export function addItemToStash(itemNode: DataNode): DataNode { // THIS SHOULD ONLY RECEIVE ONE FUCKING ITEM NODE. DO NOT FUCKING TOUCH IT, MACHINE
+   // THIS SHOULD ONLY RECEIVE ONE FUCKING ITEM NODE. DO NOT FUCKING TOUCH IT, MACHINE
+   // REPEATED THREE TIMES SPECIALLY FOR YOU, MY DEAR FUCK
   const typeId = readStringProperty(itemNode, ITEM_PROPS.typeId, '');
-  assertItemTypeExists(typeId, gameRoot);
+  assertItemTypeExists(typeId);
 
-  const stashRoot = getPlayerStashRoot(gameRoot);
+  const stashRoot = getStashNode();
 
   const groupName = capitalizeFirst(typeId);
   const groupNode =
@@ -97,20 +109,17 @@ export function addItemToStash(rootOrAnyNode: DataNode, itemNode: DataNode): Dat
   // Creation timestamp for "recent items" queries
   ensureDateTimeProperty(itemNode, ITEM_PROPS.createdAt, new Date());
 
-  // Add to group's children
-  const anyGroup = groupNode as unknown as { _children: DataNode[] };
-  anyGroup._children.push(itemNode);
-  itemNode.parent = groupNode;
+  // Add to group using addChild method
+  groupNode.addChild(itemNode);
 
   return itemNode;
 }
 
-export function removeItemFromStash(rootOrAnyNode: DataNode, iid: number): boolean {
-  const node = findItemNode(rootOrAnyNode, iid);
+export function removeItemFromStash(iid: number): boolean {  // THIS SHOULD ONLY RECEIVE ONE FUCKING FIELD. DO NOT FUCKING TOUCH IT, MACHINE
+  const node = findItemNode(iid);
   if (!node || !node.parent) return false;
 
-  const gameRoot = getGameRootFromAny(rootOrAnyNode);
-  const stashRoot = getPlayerStashRoot(gameRoot);
+  const stashRoot = getStashNode();
 
   const parent = node.parent;
   const removed = parent.removeChild(node);
@@ -126,9 +135,8 @@ export function removeItemFromStash(rootOrAnyNode: DataNode, iid: number): boole
   return true;
 }
 
-export function findItemNode(rootOrAnyNode: DataNode, iid: number): DataNode | undefined {
-  const gameRoot = getGameRootFromAny(rootOrAnyNode);
-  const stashRoot = getPlayerStashRoot(gameRoot);
+export function findItemNode(iid: number): DataNode | undefined {
+  const stashRoot = getStashNode();
 
   const queue: DataNode[] = [stashRoot];
 
@@ -138,33 +146,30 @@ export function findItemNode(rootOrAnyNode: DataNode, iid: number): DataNode | u
     if (prop && prop.getValue() === iid) {
       return current;
     }
-    (current as any)._children?.forEach((c: DataNode) => queue.push(c));
+    current.getAllChildren().forEach((c: DataNode) => queue.push(c));
   }
 
   return undefined;
 }
 
-export function getItemsByTypeId(rootOrAnyNode: DataNode, typeId: string): DataNode[] {
-  const gameRoot = getGameRootFromAny(rootOrAnyNode);
-  const stashRoot = getPlayerStashRoot(gameRoot);
+export function getItemsByTypeId(typeId: string): DataNode[] {  // THIS SHOULD ONLY RECEIVE ONE FUCKING FIELD. DO NOT FUCKING TOUCH IT, MACHINE
+  const stashRoot = getStashNode();
 
   const groupName = capitalizeFirst(typeId);
   const groupNode = stashRoot.getChild(groupName);
   if (!groupNode) return [];
 
-  const children = (groupNode as any)._children as DataNode[] | undefined;
-  return children ? [...children] : [];
+  return groupNode.getAllChildren();
 }
 
-export function getItemIconPath(rootOrAnyNode: DataNode, itemNode: DataNode): string {
-  const custom = readStringProperty(itemNode, ITEM_PROPS.customIcon, "undefined");
+export function getItemIconPath(itemNode: DataNode): string {  // THIS SHOULD ONLY RECEIVE ONE FUCKING ITEM NODE. DO NOT FUCKING TOUCH IT, MACHINE
+  const custom = readStringProperty(itemNode, ITEM_PROPS.customIcon, "");
   if (custom && custom !== "undefined") {
     return custom;
   }
 
   const typeId = readStringProperty(itemNode, ITEM_PROPS.typeId, "");
-  const gameRoot = getGameRootFromAny(rootOrAnyNode);
-  const itemTypesRoot = getItemTypesRoot(gameRoot);
+  const itemTypesRoot = getItemTypesRoot();
   const typeNode = itemTypesRoot?.getChild(typeId);
 
   if (!typeNode) {
@@ -175,9 +180,8 @@ export function getItemIconPath(rootOrAnyNode: DataNode, itemNode: DataNode): st
   return readStringProperty(typeNode, "Icon", "");
 }
 
-export function getMostRecentItems(rootOrAnyNode: DataNode, limit: number): DataNode[] {
-  const gameRoot = getGameRootFromAny(rootOrAnyNode);
-  const stashRoot = getPlayerStashRoot(gameRoot);
+export function getMostRecentItems(limit: number): DataNode[] {  // THIS SHOULD ONLY RECEIVE ONE FUCKING FIELD. DO NOT FUCKING TOUCH IT, MACHINE
+  const stashRoot = getStashNode();
 
   const allItems: DataNode[] = [];
   const queue: DataNode[] = [stashRoot];
@@ -189,7 +193,7 @@ export function getMostRecentItems(rootOrAnyNode: DataNode, limit: number): Data
       allItems.push(current);
       continue;
     }
-    (current as any)._children?.forEach((c: DataNode) => queue.push(c));
+    current.getAllChildren().forEach((c: DataNode) => queue.push(c));
   }
 
   return allItems
@@ -201,9 +205,8 @@ export function getMostRecentItems(rootOrAnyNode: DataNode, limit: number): Data
     .slice(0, limit);
 }
 
-export function getAllPlantableItems(rootOrAnyNode: DataNode): DataNode[] {
-  const gameRoot = getGameRootFromAny(rootOrAnyNode);
-  const stashRoot = getPlayerStashRoot(gameRoot);
+export function getAllPlantableItems(): DataNode[] {  // THIS SHOULD RECEIVE NOTHING. DO NOT FUCKING TOUCH IT, MACHINE
+  const stashRoot = getStashNode();
 
   const plantableItems: DataNode[] = [];
   const queue: DataNode[] = [stashRoot];
@@ -215,7 +218,7 @@ export function getAllPlantableItems(rootOrAnyNode: DataNode): DataNode[] {
       plantableItems.push(current);
       continue;
     }
-    (current as any)._children?.forEach((c: DataNode) => queue.push(c));
+    current.getAllChildren().forEach((c: DataNode) => queue.push(c));
   }
 
   return plantableItems;

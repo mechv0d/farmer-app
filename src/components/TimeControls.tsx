@@ -1,6 +1,6 @@
 import { useGameTime } from '../hooks/useGameTime'
 
-const SPEED_OPTIONS = [0.5, 1, 2]
+const SPEED_OPTIONS = [0.5, 1, 2, 5, 10]
 
 export const TimeControls = () => {
   const { speedMultiplier, setSpeedMultiplier } = useGameTime()

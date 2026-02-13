@@ -3,6 +3,7 @@ import './App.css'
 import { useFarmState } from './hooks/useFarmState'
 import { usePlayerState } from './hooks/usePlayerState'
 import { usePlantGrowth } from './hooks/usePlantGrowth'
+import { useStableWork } from './hooks/useStableWork'
 import { FarmGrid } from './components/FarmGrid'
 import { PlayerPanel } from './components/PlayerPanel'
 import { TimeControls } from './components/TimeControls'
@@ -12,6 +13,8 @@ import { PlayerStash } from './components/PlayerStash'
 import { StashModal } from './components/StashModal'
 import { PlantingModal } from './components/PlantingModal'
 import { FarmWindowSwitcher } from './components/FarmWindowSwitcher'
+import { StablePanel } from './components/StablePanel'
+import { BuildingsPanel } from './components/BuildingsPanel'
 import type { Dispatch, SetStateAction } from 'react'
 import type { FarmPlot, FarmState, PlayerState } from './types'
 import { PLOT_UNLOCK_PRICE } from './constants'
@@ -45,7 +48,7 @@ const getMolotPlotNodeById = (id: string): DataNode | null => {
   return plotsRoot.getChild(String(index)) ?? null
 }
 
-export const createHandlePlotClick =
+export const handlePlotClick =
   ({ farmState, setFarmState, setPlayerState, setIsPlantingOpen, setSelectedPlotId }: HandlePlotClickDeps) =>
   (id: string) => {
     const targetPlot = farmState.find((plot) => plot.id === id)
@@ -55,7 +58,7 @@ export const createHandlePlotClick =
 
     // 5.1. Клик по закрытому участку
     if (targetPlot.type === 'locked') {
-      setPlayerState((prevPlayer) => {
+      setPlayerState((prevPlayer: PlayerState) => {
         if (prevPlayer.money < PLOT_UNLOCK_PRICE) {
           // Недостаточно монет — ничего не покупаем
           return prevPlayer
@@ -122,8 +125,7 @@ export const createHandlePlotClick =
           writeStringProperty(molotPlotNode, 'Status', 'empty')
 
           // Generate drops from planted item
-          const anyNode = molotPlotNode as unknown as { _children?: DataNode[] }
-          const plantedItem = anyNode._children?.find((c: DataNode) => c.getChild('Plantable'))
+          const plantedItem = molotPlotNode.getAllChildren().find((c: DataNode) => c.getChild('Plantable'))
           if (plantedItem) {
             const drops = ItemCreator.getInstance().generateDrops(plantedItem)
             const gameRoot = getPlayerHierarchyRoot()
@@ -149,11 +151,12 @@ function AppContent() {
   const { farmState, setFarmState } = useFarmState()
   const { playerState, setPlayerState, addMoney } = usePlayerState()
   const { currentTime } = useGameTime()
+  const { } = useStableWork() // Initialize stable work to run regardless of StablePanel visibility
   const [isDebugOpen, setIsDebugOpen] = useState(false)
   const [isStashOpen, setIsStashOpen] = useState(false)
   const [isPlantingOpen, setIsPlantingOpen] = useState(false)
   const [selectedPlotId, setSelectedPlotId] = useState<string | null>(null)
-  const [activeWindow, setActiveWindow] = useState<'farm' | 'stable'>('farm')
+  const [activeWindow, setActiveWindow] = useState<'farm' | 'stable' | 'buildings'>('farm')
 
   usePlantGrowth({ setFarmState })
 
@@ -161,7 +164,7 @@ function AppContent() {
     if (!selectedPlotId) return
 
     const iid = readNumberProperty(itemNode, 'iid', 0)
-    removeItemFromStash(getPlayerHierarchyRoot(), iid)
+    removeItemFromStash(iid)
 
     const plotNode = getMolotPlotNodeById(selectedPlotId)
     if (!plotNode) return
@@ -188,7 +191,7 @@ function AppContent() {
     })
   }
 
-  const handlePlotClick = createHandlePlotClick({
+  const handlePlotClickInstance = handlePlotClick({
     farmState,
     setFarmState,
     setPlayerState,
@@ -228,7 +231,7 @@ function AppContent() {
             <h2>Ферма</h2>
             <FarmGrid
               farmState={farmState}
-              onPlotClick={handlePlotClick}
+              onPlotClick={handlePlotClickInstance}
               canAffordUnlock={playerState.money >= PLOT_UNLOCK_PRICE}
             />
           </>
@@ -236,7 +239,12 @@ function AppContent() {
         {activeWindow === 'stable' && (
           <>
             <h2>Стойла</h2>
-            <div>StablePanel placeholder</div>
+            <StablePanel isDebug={true} />
+          </>
+        )}
+        {activeWindow === 'buildings' && (
+          <>
+            <BuildingsPanel />
           </>
         )}
       </section>

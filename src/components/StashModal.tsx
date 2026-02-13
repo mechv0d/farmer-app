@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { getPlayerHierarchyRoot } from '../molot/playerHierarchy'
 import type { DataNode } from '../molot/DataNode'
 import { ITEM_DEFINITIONS } from '../molot/ItemDefinitions'
 import {
@@ -53,7 +52,7 @@ const KNOWN_ITEM_PROP_KEYS = new Set([
   'CreatedAt',
 ])
 
-function mapItemNodeToRow(root: DataNode, node: DataNode): ItemRowViewModel {
+function mapItemNodeToRow(node: DataNode): ItemRowViewModel {
   const iid = readNumberProperty(node, 'iid', 0)
   const name = readStringProperty(node, 'Name', `Item #${iid}`)
   const rarityLvl = readNumberProperty(node, 'RarityLvl', 1)
@@ -63,7 +62,7 @@ function mapItemNodeToRow(root: DataNode, node: DataNode): ItemRowViewModel {
 
   const sellable = sellableStr === 'true'
   const tradeLocked = tradeLockedStr === 'true'
-  const iconPath = getItemIconPath(root, node)
+  const iconPath = getItemIconPath(node)
 
   const extraProps =
     node.properties
@@ -92,8 +91,6 @@ export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: Sta
 
   if (!isOpen) return null
 
-  const root = getPlayerHierarchyRoot()
-
   return (
     <div className="debug-modal-backdrop">
       <div className="stash-modal">
@@ -108,7 +105,7 @@ export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: Sta
 
         <div className="stash-modal__content">
           {ITEM_DEFINITIONS.map((typeDef) => {
-            const items = getItemsByTypeId(root, typeDef.typeId)
+            const items = getItemsByTypeId(typeDef.typeId)
             const count = items.length
             if (count === 0) {
               return null
@@ -153,7 +150,7 @@ export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: Sta
                 {isExpanded && (
                   <div className="stash-category__items">
                     {items.map((node) => {
-                      const row = mapItemNodeToRow(root, node)
+                      const row = mapItemNodeToRow(node)
 
                       const handleToggleLock = () => {
                         const nextLocked = !row.tradeLocked
@@ -167,7 +164,7 @@ export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: Sta
 
                       const handleSell = () => {
                         if (!row.sellable || row.tradeLocked) return
-                        const removed = removeItemFromStash(root, row.iid)
+                        const removed = removeItemFromStash(row.iid)
                         if (!removed) return
 
                         onItemSold?.(row.price)
@@ -178,7 +175,7 @@ export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: Sta
                         try {
                           const drops = await ItemCreator.getInstance().generateDrops(node)
                           for (const drop of drops) {
-                            addItemToStash(root, drop)
+                            addItemToStash(drop)
                           }
                           forceRefresh((v) => v + 1)
                         } catch (error) {

@@ -2,10 +2,11 @@ import { DataNode } from "./DataNode";
 import { NodeTag } from "./NodeTag";
 import { ensureNumberProperty, ensureStringProperty, ensureDateTimeProperty } from "./DataNodeHelper";
 import { BASE_GROWTH_TIME, PLOT_UNLOCK_PRICE } from "../constants";
-import { ITEM_DEFINITIONS } from "./ItemDefinitions";
-import { addItemToStash } from "./StashService";
+import { ITEM_DEFINITIONS, loadItemDefinitions } from "./ItemDefinitions";
+import { addItemToStash, initStashService } from "./StashService";
 import { capitalizeFirst } from "../utils/ext";
 import { DropInitialLoader } from "./DropInitialLoader";
+import { BuildingService } from "./BuildingService";
 
 function createDataNodeFromJson(json: any): DataNode {
   const name = json.fullName.split('.').pop();
@@ -50,6 +51,7 @@ async function buildPlayerHierarchyRoot(): Promise<DataNode> {
   game.addChildWithName("Time", NodeTag.World);
 
   // Static registry of item types, filled from ITEM_DEFINITIONS
+  await loadItemDefinitions();
   const itemTypesRoot = game.addChildWithName("ItemTypes", NodeTag.Item);
 
   for (const def of ITEM_DEFINITIONS) {
@@ -74,15 +76,16 @@ async function buildPlayerHierarchyRoot(): Promise<DataNode> {
   const farm = player.addChildWithName("Farm", NodeTag.Player);
 
   // Farm children
-  const plotsRoot = farm.addChildWithName("Plots", NodeTag.World); // Game.Player.Farm.Plots
-  farm.addChildWithName("Stables", NodeTag.World); // Game.Player.Farm.Stables
+  const plotsRoot = farm.addChildWithName("Plots", NodeTag.Player); // Game.Player.Farm.Plots
+  farm.addChildWithName("Stables", NodeTag.Player); // Game.Player.Farm.Stables
+  farm.addChildWithName("Buildings", NodeTag.Player); // Game.Player.Farm.Buildings
 
   // Initialize farm plots as DataNode children: Game.Player.Farm.Plots.0, .1, ...
   const totalPlots = 9;
   const openPlots = 4;
 
   for (let index = 0; index < totalPlots; index += 1) {
-    const plotNode = plotsRoot.addChildWithName(String(index), NodeTag.World);
+    const plotNode = plotsRoot.addChildWithName(String(index), NodeTag.Player);
 
     // Per‑plot characteristics
     ensureNumberProperty(plotNode, "Price", PLOT_UNLOCK_PRICE);
@@ -107,10 +110,22 @@ async function buildPlayerHierarchyRoot(): Promise<DataNode> {
   // Load player kit start items
   const response = await fetch('/data/player_kitstart.json');
   const kitStartData: any[] = await response.json();
-  for (const itemData of kitStartData) {
-    const itemNode = createDataNodeFromJson(itemData);
-    addItemToStash(game, itemNode);
+  
+  // Initialize StashService with game root to avoid circular dependency
+  initStashService(game);
+  
+  // Find the Items node in the new JSON structure
+  const itemsNode = kitStartData.find(node => node.fullName === "Items");
+  if (itemsNode && itemsNode.children) {
+    for (const itemData of itemsNode.children) {
+      const itemNode = createDataNodeFromJson(itemData);
+      addItemToStash(itemNode); 
+    }
   }
+  // console.log(game.getPath(["Player", "Farm", "Buildings"])?.fullName || "Buildings not found")
+  // Load start buildings using BuildingService
+  BuildingService.loadStartBuildings(game, kitStartData);
+  // console.log(game.getPath(["Player", "Farm", "Buildings"])?.fullName || "Buildings not found")
 
   return game;
 }

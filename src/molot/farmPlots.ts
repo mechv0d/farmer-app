@@ -11,9 +11,7 @@ export const getPlotNodes = (): DataNode[] => {
   const plotsRoot = getPlotsRoot()
   if (!plotsRoot) return []
 
-  // Access private children for runtime traversal (same pattern as MolotDebugTree)
-  const anyNode = plotsRoot as unknown as { _children?: DataNode[] }
-  return anyNode._children ? [...anyNode._children] : []
+  return plotsRoot.getAllChildren()
 }
 
 export const getMolotPlotNodeByIndex = (index: number): DataNode | null => {

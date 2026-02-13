@@ -7,6 +7,19 @@ import { applyBodyBackgroundForPhase, type DayPhaseId } from '../theme/backgroun
 
 const TICK_INTERVAL_MS = 1000 / 30 // 30 тиков в секунду
 
+// Event system for phase changes
+type PhaseChangeCallback = (phaseId: string, dayCounter: number) => void
+const phaseChangeListeners = new Set<PhaseChangeCallback>()
+
+export function onPhaseChange(callback: PhaseChangeCallback) {
+  phaseChangeListeners.add(callback)
+  return () => phaseChangeListeners.delete(callback)
+}
+
+function notifyPhaseChange(phaseId: string, dayCounter: number) {
+  phaseChangeListeners.forEach(callback => callback(phaseId, dayCounter))
+}
+
 // --- Molot DataNode integration ---
 // We use the global playerHierarchyRoot singleton and its "Time" child node
 // to store the same time data as properties, so any part of the app can
@@ -43,6 +56,7 @@ const GameTimeContext = createContext<GameTimeContextType | undefined>(undefined
 
 export const GameTimeProvider = ({ children }: { children: React.ReactNode }) => {
   const [tick, setTick] = useState(0)
+  const [previousPhaseIndex, setPreviousPhaseIndex] = useState(getPhaseIndex())
 
   const [speedMultiplier, setSpeedMultiplier] = useState<number>(DEFAULT_SPEED_MULTIPLIER)
   const [isPaused] = useState<boolean>(false)
@@ -65,12 +79,14 @@ export const GameTimeProvider = ({ children }: { children: React.ReactNode }) =>
       timeInTOD += delta
 
       let currentPhase = DAY_PHASES[phaseIndex]
+      let phaseChanged = false
 
       // Возможен переход через несколько фаз, но в нормальном режиме
       // при небольшом delta обычно будет максимум один переход.
       while (timeInTOD >= currentPhase.duration) {
         timeInTOD -= currentPhase.duration
         phaseIndex += 1
+        phaseChanged = true
 
         if (phaseIndex >= DAY_PHASES.length) {
           phaseIndex = 0
@@ -86,6 +102,13 @@ export const GameTimeProvider = ({ children }: { children: React.ReactNode }) =>
       setPhaseIndex(phaseIndex)
       setTimeInTOD(timeInTOD)
 
+      // Notify about phase changes
+      if (phaseChanged && phaseIndex !== previousPhaseIndex) {
+        const phaseId = DAY_PHASES[phaseIndex].id
+        notifyPhaseChange(phaseId, dayCounter)
+        setPreviousPhaseIndex(phaseIndex)
+      }
+
       // Update body background when the phase changes
       const phaseId = DAY_PHASES[phaseIndex].id as DayPhaseId
       applyBodyBackgroundForPhase(phaseId)
@@ -97,7 +120,7 @@ export const GameTimeProvider = ({ children }: { children: React.ReactNode }) =>
     return () => {
       window.clearInterval(intervalId)
     }
-  }, [speedMultiplier, isPaused])
+  }, [speedMultiplier, isPaused, previousPhaseIndex])
 
   const currentPhase = useMemo(() => DAY_PHASES[getPhaseIndex()], [tick])
 

@@ -20,10 +20,10 @@ type PlantableItemViewModel = {
   rarity: number
 }
 
-function mapPlantableItemToVM(root: DataNode, itemNode: DataNode): PlantableItemViewModel {
+function mapPlantableItemToVM(itemNode: DataNode): PlantableItemViewModel {
   const iid = readNumberProperty(itemNode, 'iid', 0)
   const name = readStringProperty(itemNode, 'Name', `Item #${iid}`)
-  const iconPath = getItemIconPath(root, itemNode)
+  const iconPath = getItemIconPath(itemNode)
   const plantable = itemNode.getChild('Plantable')
   const growthTime = plantable ? readNumberProperty(plantable, 'GrowthTime', 0) : 0
   const rarity = readNumberProperty(itemNode, 'RarityLvl', 1)
@@ -40,10 +40,9 @@ function mapPlantableItemToVM(root: DataNode, itemNode: DataNode): PlantableItem
 export const PlantingModal = ({ isOpen, onClose, plotId, onPlant }: PlantingModalProps) => {
   if (!isOpen) return null
 
-  const root = getPlayerHierarchyRoot()
-  const plantableItems = getAllPlantableItems(root)
+  const plantableItems = getAllPlantableItems()
   const filteredItems = plantableItems.filter(item => readStringProperty(item, 'TradeLocked', 'false') !== 'true')
-  const itemsVM = filteredItems.map(item => mapPlantableItemToVM(root, item))
+  const itemsVM = filteredItems.map(item => mapPlantableItemToVM(item))
 
   const handlePlant = (itemNode: DataNode) => {
     onPlant(itemNode)

@@ -57,6 +57,14 @@ export class DataNode {
     return this._children.length;
   }
 
+  /**
+   * Returns a copy of all children nodes.
+   * This is the preferred way to access children instead of direct _children access.
+   */
+  getAllChildren(): DataNode[] {
+    return [...this._children];
+  }
+
   get root(): DataNode {
     if (!this._cachedRoot) {
       this._cachedRoot = this.calculateRoot();

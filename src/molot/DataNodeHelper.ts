@@ -65,12 +65,62 @@ export const readStringProperty = (
   return raw != null ? String(raw) : fallback;
 };
 
+
+
 export const writeStringProperty = (
   node: DataNode,
   key: string,
   value: string,
 ): void => {
   ensureStringProperty(node, key).setValue(value);
+};
+
+// --- Count string helpers ---
+
+export const readStringAsCountString = (
+  node: DataNode,
+  key: string,
+  fallback: string = "1",
+): string => {
+  return readStringProperty(node, key, fallback);
+};
+
+export const propertyIsValidCountString = (
+  node: DataNode,
+  key: string,
+): boolean => {
+  const countStr = readStringProperty(node, key, "");
+  if (!countStr) return false;
+
+  if (!countStr.includes("-")) {
+    const num = parseInt(countStr, 10);
+    return !isNaN(num) && num >= 0;
+  }
+
+  const parts = countStr.split("-");
+  if (parts.length !== 2) return false;
+
+  const min = parseInt(parts[0].trim(), 10);
+  const max = parseInt(parts[1].trim(), 10);
+
+  return !isNaN(min) && !isNaN(max) && min <= max && min >= 0;
+};
+
+export const calculateDropCount = (countStr: string): number => {
+  if (!countStr.includes("-")) {
+    const fixed = parseInt(countStr, 10);
+    return isNaN(fixed) || fixed < 0 ? 0 : fixed;
+  }
+
+  const parts = countStr.split("-");
+  if (parts.length !== 2) return 0;
+
+  const min = parseInt(parts[0].trim(), 10);
+  const max = parseInt(parts[1].trim(), 10);
+
+  if (isNaN(min) || isNaN(max) || min > max || min < 0) return 0;
+
+  return Math.floor(Math.random() * (max - min + 1)) + min;
 };
 
 // --- DateTime helpers ---
