@@ -1,4 +1,3 @@
-import { getPlayerHierarchyRoot } from '../molot/playerHierarchy'
 import type { DataNode } from '../molot/DataNode'
 import { getAllPlantableItems, getItemIconPath } from '../molot/StashService'
 import { readNumberProperty, readStringProperty } from '../molot/DataNodeHelper'

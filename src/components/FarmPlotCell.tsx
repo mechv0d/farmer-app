@@ -1,7 +1,6 @@
 import type { DataNode } from '../molot/DataNode'
 import { HARVEST_REWARD } from '../constants'
 import { ensureNumberProperty, readStringProperty } from '../molot/DataNodeHelper'
-import { getPlayerHierarchyRoot } from '../molot/playerHierarchy'
 import { getItemIconPath } from '../molot/StashService'
 
 type FarmPlotCellProps = {
@@ -28,7 +27,6 @@ export const FarmPlotCell = ({ plotNode, plotId, onClick, canAffordUnlock }: Far
   const plantStatus: 'empty' | 'planted' | 'growing' | 'ready' =
     isLocked || rawStatus === 'empty' ? 'empty' : rawStatus
 
-  const root = getPlayerHierarchyRoot()
   const plantedItem = plantStatus !== 'empty' ? plotNode.getAllChildren().find((c: DataNode) => c.getChild('Plantable')) : undefined
   const plantedName = plantedItem ? readStringProperty(plantedItem, 'Name', 'Planted Item') : ''
 

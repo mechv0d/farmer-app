@@ -128,8 +128,7 @@ export const handlePlotClick =
           const plantedItem = molotPlotNode.getAllChildren().find((c: DataNode) => c.getChild('Plantable'))
           if (plantedItem) {
             const drops = ItemCreator.getInstance().generateDrops(plantedItem)
-            const gameRoot = getPlayerHierarchyRoot()
-            const stashRoot = getPlayerStashRoot(gameRoot)
+            const stashRoot = getPlayerStashRoot()    
             for (const drop of drops) {
               const typeId = readStringProperty(drop, 'TypeId', '')
               const groupName = capitalizeFirst(typeId)
