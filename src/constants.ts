@@ -1,14 +1,11 @@
 import type { TimeOfDay } from './types'
 
-export const BASE_GROWTH_TIME = 10_000
-
 export const DEFAULT_SPEED_MULTIPLIER = 1
 
 // Стоимость покупки закрытого участка
 export const PLOT_UNLOCK_PRICE = 100
 
-// Награда за сбор урожая (в монетах)
-export const HARVEST_REWARD = 10
+export const BASE_GROWTH_TIME = 10_000;
 
 export const ANIMAL_ITEM_PREFIX = 'AnimalItem_'
 

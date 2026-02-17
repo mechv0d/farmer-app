@@ -13,7 +13,9 @@ const getPlayerStats = () => {
 const createPlayerState = (): PlayerState => {
   const stats = getPlayerStats()
   return {
-    money: readNumberProperty(stats, 'Money', 100),
+    coins: readNumberProperty(stats, 'Money', 100), // Using Money property for coins
+    money: readNumberProperty(stats, 'Money', 100), // Keep for backward compatibility
+    harvested: readNumberProperty(stats, 'Harvested', 0),
     currentPlots: readNumberProperty(stats, 'CurrentPlots', 0),
   }
 }
@@ -32,6 +34,7 @@ export const usePlayerState = () => {
     
     // Update DataNode with new values
     writeNumberProperty(stats, 'Money', newState.money)
+    writeNumberProperty(stats, 'Harvested', newState.harvested)
     writeNumberProperty(stats, 'CurrentPlots', newState.currentPlots)
     
     // Trigger re-render

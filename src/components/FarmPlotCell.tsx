@@ -1,5 +1,4 @@
 import type { DataNode } from '../molot/DataNode'
-import { HARVEST_REWARD } from '../constants'
 import { ensureNumberProperty, readStringProperty } from '../molot/DataNodeHelper'
 import { getItemIconPath } from '../molot/StashService'
 
@@ -92,7 +91,7 @@ export const FarmPlotCell = ({ plotNode, plotId, onClick, canAffordUnlock }: Far
         </div>
       )}
       {type === 'field' && plantStatus === 'ready' && (
-        <div className="plot-badge plot-badge--reward">{HARVEST_REWARD} м.</div>
+        <div className="plot-badge plot-badge--reward">собрать</div>
       )}
       {iconSrc && (
         <img

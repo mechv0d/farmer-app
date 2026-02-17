@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 import type { FarmState, FarmPlot, PlantStatus } from '../types'
-import { BASE_GROWTH_TIME } from '../constants'
 import { useGameTime } from './useGameTime'
 import { getMolotPlotNodeById } from '../molot/farmPlots'
 import { readNumberProperty, writeNumberProperty, writeStringProperty } from '../molot/DataNodeHelper'
@@ -40,7 +39,7 @@ export const usePlantGrowth = ({ setFarmState }: UsePlantGrowthParams) => {
         const age = currentTime - plot.plantedAt
 
         const growthDuration =
-          molotNode != null ? readNumberProperty(molotNode, 'GrowthTime', BASE_GROWTH_TIME) : BASE_GROWTH_TIME
+          molotNode != null ? readNumberProperty(molotNode, 'GrowthTime', 1) : 1
         const twoIntervals = growthDuration * 2
 
         let nextStatus: PlantStatus = plot.plantStatus

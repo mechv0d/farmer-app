@@ -217,7 +217,10 @@ function AppContent() {
 
       <PlayerPanel playerState={playerState} farmState={farmState} />
 
-      <PlayerStash onOpenStash={() => setIsStashOpen(true)} />
+      <PlayerStash 
+        onOpenStash={() => setIsStashOpen(true)} 
+        onMoneyEarned={(amount) => addMoney(amount)}
+      />
 
       <TimeWidget />
       <TimeControls />
@@ -231,7 +234,7 @@ function AppContent() {
             <FarmGrid
               farmState={farmState}
               onPlotClick={handlePlotClickInstance}
-              canAffordUnlock={playerState.money >= PLOT_UNLOCK_PRICE}
+              canAffordUnlock={playerState.coins >= PLOT_UNLOCK_PRICE}
             />
           </>
         )}

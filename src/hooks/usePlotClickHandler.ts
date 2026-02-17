@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { FarmPlot, FarmState, PlayerState } from '../types'
-import { HARVEST_REWARD, PLOT_UNLOCK_PRICE } from '../constants'
+import { PLOT_UNLOCK_PRICE } from '../constants'
 import { getMolotPlotNodeById } from '../molot/farmPlots'
 import { readNumberProperty, writeNumberProperty, writeStringProperty } from '../molot/DataNodeHelper'
 
@@ -121,8 +121,7 @@ export const usePlotClickHandler = ({
 
       setPlayerState((prevPlayer) => ({
         ...prevPlayer,
-        harvested: prevPlayer.harvested + 1,
-        coins: prevPlayer.coins + HARVEST_REWARD,
+        harvested: prevPlayer.harvested + 1
       }))
     }
   }

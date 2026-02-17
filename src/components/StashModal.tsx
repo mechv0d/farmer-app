@@ -86,8 +86,56 @@ function mapItemNodeToRow(node: DataNode): ItemRowViewModel {
 
 export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: StashModalProps) => {
   const [expandedTypeId, setExpandedTypeId] = useState<string | null>(null)
+  const [pendingSellTypeId, setPendingSellTypeId] = useState<string | null>(null)
   // Локальный счетчик, чтобы форсировать перерисовку после изменений Molot-иерархии.
   const [, forceRefresh] = useState(0)
+
+  // Сбрасываем состояние ожидания при закрытии модального окна
+  const handleClose = () => {
+    setPendingSellTypeId(null)
+    onClose()
+  }
+
+  // Обработчик быстрой продажи категории
+  const handleQuickSellCategory = (typeId: string) => {
+    if (pendingSellTypeId === typeId) {
+      // Второе нажатие - выполняем продажу
+      const items = getItemsByTypeId(typeId)
+      const sellableItems = items.filter(item => {
+        const sellableStr = readStringProperty(item, 'Sellable', 'false')
+        const tradeLockedStr = readStringProperty(item, 'TradeLocked', 'false')
+        return sellableStr === 'true' && tradeLockedStr === 'false'
+      })
+
+      if (sellableItems.length === 0) {
+        console.log(`[StashModal] No sellable items in category ${typeId}`)
+        setPendingSellTypeId(null)
+        return
+      }
+
+      let totalMoney = 0
+      sellableItems.forEach(item => {
+        const iid = readNumberProperty(item, 'iid', 0)
+        const price = readNumberProperty(item, 'Price', 0)
+        const removed = removeItemFromStash(iid)
+        if (removed) {
+          totalMoney += price
+          console.log(`[StashModal] Sold item from category ${typeId}: iid ${iid} for ${price}`)
+        }
+      })
+
+      if (totalMoney > 0) {
+        onItemSold?.(totalMoney)
+        console.log(`[StashModal] Quick sell category ${typeId}: earned ${totalMoney} coins`)
+      }
+
+      forceRefresh((v) => v + 1)
+      setPendingSellTypeId(null)
+    } else {
+      // Первое нажатие - устанавливаем состояние ожидания
+      setPendingSellTypeId(typeId)
+    }
+  }
 
   if (!isOpen) return null
 
@@ -97,7 +145,7 @@ export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: Sta
         <div className="stash-modal__header">
           <h2 className="stash-modal__title">Стэш игрока</h2>
           <div className="stash-modal__actions">
-            <button type="button" onClick={onClose}>
+            <button type="button" onClick={handleClose}>
               Закрыть
             </button>
           </div>
@@ -112,10 +160,20 @@ export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: Sta
             }
 
             const isExpanded = expandedTypeId === typeDef.typeId
-            const toggle = () =>
+            
+            // Проверяем, есть ли в категории предметы, которые можно продать
+            const hasSellableItems = items.some(item => {
+              const sellableStr = readStringProperty(item, 'Sellable', 'false')
+              const tradeLockedStr = readStringProperty(item, 'TradeLocked', 'false')
+              return sellableStr === 'true' && tradeLockedStr === 'false'
+            })
+            
+            const toggle = () => {
+              setPendingSellTypeId(null) // Сбрасываем состояние при переключении
               setExpandedTypeId((prev) =>
                 prev === typeDef.typeId ? null : typeDef.typeId,
               )
+            }
 
             return (
               <div key={typeDef.typeId} className="stash-category">
@@ -146,6 +204,22 @@ export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: Sta
                     {isExpanded ? '▲' : '▼'}
                   </span>
                 </button>
+
+                {/* Кнопка быстрой продажи категории */}
+                {hasSellableItems && (
+                  <div className="stash-category__actions">
+                    <button
+                      type="button"
+                      className={`btn-secondary btn-secondary--danger ${pendingSellTypeId === typeDef.typeId ? 'btn-secondary--warning' : ''}`}
+                      onClick={() => handleQuickSellCategory(typeDef.typeId)}
+                    >
+                      {pendingSellTypeId === typeDef.typeId 
+                        ? 'Нажмите ещё раз' 
+                        : 'Быстрая продажа (разблок.)'
+                      }
+                    </button>
+                  </div>
+                )}
 
                 {isExpanded && (
                   <div className="stash-category__items">
