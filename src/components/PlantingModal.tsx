@@ -42,6 +42,7 @@ export const PlantingModal = ({ isOpen, onClose, plotId, onPlant }: PlantingModa
   const plantableItems = getAllPlantableItems()
   const filteredItems = plantableItems.filter(item => readStringProperty(item, 'TradeLocked', 'false') !== 'true')
   const itemsVM = filteredItems.map(item => mapPlantableItemToVM(item))
+  itemsVM.sort((a, b) => b.rarity - a.rarity)
 
   const handlePlant = (itemNode: DataNode) => {
     onPlant(itemNode)

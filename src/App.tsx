@@ -15,6 +15,7 @@ import { PlantingModal } from './components/PlantingModal'
 import { FarmWindowSwitcher } from './components/FarmWindowSwitcher'
 import { StablePanel } from './components/StablePanel'
 import { BuildingsPanel } from './components/BuildingsPanel'
+import { ShopPanel } from './components/ShopPanel'
 import type { Dispatch, SetStateAction } from 'react'
 import type { FarmPlot, FarmState, PlayerState } from './types'
 import { PLOT_UNLOCK_PRICE } from './constants'
@@ -154,6 +155,7 @@ function AppContent() {
   const [isDebugOpen, setIsDebugOpen] = useState(false)
   const [isStashOpen, setIsStashOpen] = useState(false)
   const [isPlantingOpen, setIsPlantingOpen] = useState(false)
+  const [isShopOpen, setIsShopOpen] = useState(false)
   const [selectedPlotId, setSelectedPlotId] = useState<string | null>(null)
   const [activeWindow, setActiveWindow] = useState<'farm' | 'stable' | 'buildings'>('farm')
 
@@ -225,6 +227,12 @@ function AppContent() {
       <TimeWidget />
       <TimeControls />
 
+      <div style={{ marginTop: '1rem', textAlign: 'center' }}>
+        <button type="button" onClick={() => setIsShopOpen(true)}>
+          Магазин
+        </button>
+      </div>
+
       <FarmWindowSwitcher activeWindow={activeWindow} setActiveWindow={setActiveWindow} />
 
       <section>
@@ -281,6 +289,13 @@ function AppContent() {
         onClose={() => setIsPlantingOpen(false)}
         plotId={selectedPlotId || ''}
         onPlant={handlePlant}
+      />
+
+      <ShopPanel
+        isOpen={isShopOpen}
+        onClose={() => setIsShopOpen(false)}
+        playerState={playerState}
+        addMoney={addMoney}
       />
     </div>
   )

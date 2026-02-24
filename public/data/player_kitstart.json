@@ -63,6 +63,21 @@
             "key": "GrowthTime",
             "value": 1000,
             "typeName": "Number"
+          },
+          {
+            "key": "GrowthPhase_0_Icon",
+            "value": "undefined",
+            "typeName": "String"
+          },
+          {
+            "key": "GrowthPhase_1_Icon",
+            "value": "undefined",
+            "typeName": "String"
+          },
+          {
+            "key": "GrowthPhase_2_Icon",
+            "value": "undefined",
+            "typeName": "String"
           }
         ],
         "children": []
@@ -256,7 +271,7 @@
         "properties": [
           {
             "key": "Size",
-            "value": 1,
+            "value": 2,
             "typeName": "Number"
           },
           {

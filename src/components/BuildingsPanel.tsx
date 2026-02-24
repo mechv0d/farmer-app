@@ -1,10 +1,13 @@
 import React, { useState } from 'react'
-import type { DataNode } from '../molot/DataNode'
+import { DataNode } from '../molot/DataNode'
 import { BuildingService } from '../molot/BuildingService'
 import { getBuildingRarityColor } from '../theme/RarityColors'
-import { readNumberProperty, readStringProperty } from '../molot/DataNodeHelper'
+import { readNumberProperty, readStringProperty, writeNumberProperty, writeStringProperty } from '../molot/DataNodeHelper'
 import { usePlayerState } from '../hooks/usePlayerState'
 import { ITEM_DEFINITIONS } from '../molot/ItemDefinitions'
+import { removeItemFromStash } from '../molot/StashService'
+import { getPlayerHierarchyRoot } from '../molot/playerHierarchy'
+import { NodeTag } from '../molot/NodeTag'
 import './BuildingsPanel.css'
 
 // Function to get item name by typeId
@@ -179,12 +182,24 @@ interface BuildingsPanelProps {
 
 export const BuildingsPanel: React.FC<BuildingsPanelProps> = ({ className }) => {
   const [buildings, setBuildings] = useState<DataNode[]>([])
+  const [selectedBuildingId, setSelectedBuildingId] = useState<string>('')
   const { addMoney } = usePlayerState()
   
   React.useEffect(() => {
     const playerBuildings = BuildingService.getPlayerBuildings()
     setBuildings(playerBuildings)
   }, [])
+  
+  const getAvailableBuildings = (): DataNode[] => {
+    const stashRoot = getPlayerHierarchyRoot().getPath(['Player', 'Stash']);
+    const stashItems = stashRoot ? stashRoot.getAllChildren() : [];
+    return stashItems.filter((item: DataNode) => {
+      const typeId = readStringProperty(item, 'TypeId', '');
+      const tradeLocked = readStringProperty(item, 'TradeLocked', 'false') === 'true';
+      const hasBuilding = item.getChild('ExtraNodes')?.getChild('Building') !== undefined;
+      return typeId === 'silo' && !tradeLocked && hasBuilding;
+    });
+  };
   
   const handleDestroyBuilding = (building: DataNode, reward: number) => {
     console.log(`Destroying building: ${building.fullName} for ${reward} coins`)
@@ -200,11 +215,76 @@ export const BuildingsPanel: React.FC<BuildingsPanelProps> = ({ className }) => 
     
     console.log(`Building destroyed and ${reward} coins earned!`)
   }
+
+  const placeBuildingFromStash = () => {
+    if (!selectedBuildingId) return;
+
+    const availableBuildings = getAvailableBuildings();
+    const buildingItem = availableBuildings.find((item: DataNode) => readNumberProperty(item, 'iid', 0).toString() === selectedBuildingId);
+
+    if (!buildingItem) {
+      alert('Выбранное здание не найдено')
+      return
+    }
+
+    // Create new building node
+    const newBuilding = new DataNode(readStringProperty(buildingItem, 'TypeId', ''), undefined, NodeTag.Building)
+
+    // Set basic properties
+    writeStringProperty(newBuilding, 'TypeId', readStringProperty(buildingItem, 'TypeId', ''))
+    writeStringProperty(newBuilding, 'Name', readStringProperty(buildingItem, 'Name', ''))
+    writeNumberProperty(newBuilding, 'Price', readNumberProperty(buildingItem, 'Price', 0))
+    writeNumberProperty(newBuilding, 'RarityLvl', readNumberProperty(buildingItem, 'RarityLvl', 1))
+
+    // Clone ExtraNodes children
+    const extraNodes = buildingItem.getChild('ExtraNodes')
+    if (extraNodes) {
+      const children = extraNodes.getAllChildren()
+      for (const child of children) {
+        child.cloneAndAddTo(newBuilding)
+      }
+    }
+
+    // Add to BuildingService
+    BuildingService.addBuildingToPlayer(newBuilding)
+
+    // Remove from stash
+    removeItemFromStash(readNumberProperty(buildingItem, 'iid', 0))
+
+    // Update local state
+    setBuildings(prev => [...prev, newBuilding])
+    setSelectedBuildingId('') // Reset selection
+  }
   
   return (
     <div className={className}>
       <div className="buildings-panel">
-        <h2>Здания</h2>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <h2>Здания</h2>
+          {(() => {
+            const availableBuildings = getAvailableBuildings();
+            return availableBuildings.length > 0 ? (
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <select value={selectedBuildingId} onChange={(e) => setSelectedBuildingId(e.target.value)}>
+                  <option value="">Выберите здание</option>
+                  {availableBuildings.map((item) => {
+                    const name = readStringProperty(item, 'Name', '');
+                    const rarity = readNumberProperty(item, 'RarityLvl', 1);
+                    const iid = readNumberProperty(item, 'iid', 0);
+                    return <option key={iid} value={iid.toString()}>{name} (Редкость {rarity})</option>;
+                  })}
+                </select>
+                <button onClick={placeBuildingFromStash} disabled={!selectedBuildingId}>
+                  Поставить здание из стэша
+                </button>
+              </div>
+            ) : (
+              <button onClick={placeBuildingFromStash} disabled>
+                Поставить здание из стэша
+              </button>
+            );
+          })()}
+        </div>
         
         {buildings.length === 0 ? (
           <p className="buildings-panel__empty">У вас пока нет зданий.</p>

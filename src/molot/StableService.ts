@@ -4,6 +4,7 @@ import { getPlayerHierarchyRoot } from "./playerHierarchy";
 import { writeNumberProperty, writeStringProperty, readNumberProperty } from "./DataNodeHelper";
 import { ItemCreator } from "./ItemCreator";
 import { ANIMAL_ITEM_PREFIX } from "../constants";
+import { TemplateItem, TemplateExtra } from "./ShopTypes";
 
 /**
  * Singleton service for managing stables and animals
@@ -138,5 +139,23 @@ export class StableService {
     const maxAnimalCount = readNumberProperty(stable, 'MaxAnimalCount', 0);
     const currentAnimals = this.getStableAnimals(stable);
     return currentAnimals.length < maxAnimalCount;
+  }
+
+  /**
+   * Get stable templates for shop purchase
+   */
+  public static getStableTemplates(): TemplateItem[] {
+    return [
+      new TemplateItem(
+        "chicken_house",
+        [TemplateExtra.createExtraStable(1, 15, ItemCreator.getInstance().getNextIid(), "Курятник")],
+        "Курятник",
+        undefined,
+        [1],
+        true,
+        NodeTag.Building,
+        {1: 500}
+      )
+    ];
   }
 }

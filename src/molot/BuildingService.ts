@@ -2,6 +2,7 @@ import { DataNode } from "./DataNode";
 import { readNumberProperty, readStringProperty, writeNumberProperty } from "./DataNodeHelper";
 import { NodeTag } from "./NodeTag";
 import { StringProperty, NumberProperty, DateTimeProperty } from "./Properties";
+import { TemplateItem, TemplateExtra } from "./ShopTypes";
 
 /**
  * Сервис для управления зданиями в игре
@@ -254,6 +255,27 @@ export class BuildingService {
       const iidProperty = building.properties.find(prop => prop.key === "iid");
       return iidProperty?.getValue() === buildingId;
     }) || null;
+  }
+
+  /**
+   * Get building templates for shop purchase
+   */
+  static getBuildingTemplates(): TemplateItem[] {
+    return [
+      new TemplateItem(
+        "silo",
+        [
+          TemplateExtra.createExtraBuilding("Silo"),
+          TemplateExtra.createExtraStorage("seed", 100)
+        ],
+        "Силос",
+        undefined,
+        [1],
+        true,
+        NodeTag.Building,
+        {1: 300}
+      )
+    ];
   }
 }
 

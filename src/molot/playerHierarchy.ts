@@ -5,7 +5,7 @@ import { BASE_GROWTH_TIME, PLOT_UNLOCK_PRICE } from "../constants";
 import { ITEM_DEFINITIONS, loadItemDefinitions } from "./ItemDefinitions";
 import { addItemToStash, initStashService } from "./StashService";
 import { capitalizeFirst } from "../utils/ext";
-import { DropInitialLoader } from "./DropInitialLoader";
+// import { DropInitialLoader } from "./DropInitialLoader";
 import { BuildingService } from "./BuildingService";
 
 function createDataNodeFromJson(json: any): DataNode {
@@ -66,7 +66,7 @@ async function buildPlayerHierarchyRoot(): Promise<DataNode> {
 
   // Player Stats
   const stats = player.addChildWithName("Stats", NodeTag.Player);
-  ensureNumberProperty(stats, "Money", 100);
+  ensureNumberProperty(stats, "Money", 1000);
   ensureNumberProperty(stats, "CurrentPlots", 0);
 
   // Inventory root (Game.Player.Stash)
@@ -105,7 +105,7 @@ async function buildPlayerHierarchyRoot(): Promise<DataNode> {
   shop.addChildWithName("Animals", NodeTag.Entity); // Game.Shop.Animals
 
   // Load drop chances and loot tables
-  await DropInitialLoader.loadDrops(game);
+  // await DropInitialLoader.loadDrops(game);
 
   // Load player kit start items
   const response = await fetch('/data/player_kitstart.json');

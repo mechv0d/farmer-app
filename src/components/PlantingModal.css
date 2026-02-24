@@ -55,7 +55,7 @@
   box-sizing: border-box;
   overflow: auto;
   padding-right: 4px;
-  overflow: visible;
+  /* overflow: visible; */
 }
 
 .planting-modal__content p {

@@ -1,3 +1,5 @@
+import { NodeTag } from "../molot/NodeTag";
+
 // const OLD_RARITY_COLORS_MAP: Record<number, string> = {
 //   1: '#B0BEC5', // обычный
 //   2: '#9CCC65',
@@ -66,6 +68,19 @@ export function getBuildingRarityColor(rarityLvl: number): string {
 
 export function getAnimalRarityColor(rarityLvl: number): string {
   return ANIMAL_RARITY_COLORS[rarityLvl] ?? '#81C784'
+}
+
+export function getRarityColorByTag(tag: NodeTag, rarityLvl: number): string {
+  switch (tag) {
+    case NodeTag.Item:
+      return getRarityColor(rarityLvl);
+    case NodeTag.Building:
+      return getBuildingRarityColor(rarityLvl);
+    case NodeTag.Entity:
+      return getAnimalRarityColor(rarityLvl);
+    default:
+      return getRarityColor(rarityLvl);
+  }
 }
 
 

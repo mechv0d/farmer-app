@@ -1,0 +1,170 @@
+.shop-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.shop-modal {
+  background: linear-gradient(135deg, #f5f5dc 0%, #deb887 100%);
+  border: 4px solid #228b22;
+  border-radius: 12px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.1);
+  max-width: 700px;
+  width: 90%;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Arial', sans-serif;
+}
+
+.shop-modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  background: linear-gradient(90deg, #32cd32 0%, #228b22 100%);
+  color: white;
+  border-bottom: 2px solid #daa520;
+  border-radius: 8px 8px 0 0;
+}
+
+.shop-modal__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.shop-modal__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.shop-modal__actions button {
+  padding: 0.5rem 1rem;
+  background: #daa520;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.3s ease;
+}
+
+.shop-modal__actions button:hover {
+  background: #b8860b;
+}
+
+.shop-modal__content {
+  padding: 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.shop-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  justify-content: center;
+}
+
+.shop-tab {
+  padding: 0.75rem 1.5rem;
+  border: 2px solid #daa520;
+  background: linear-gradient(45deg, #f4a460 0%, #deb887 100%);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  color: #8b4513;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.shop-tab:hover {
+  background: linear-gradient(45deg, #deb887 0%, #f4a460 100%);
+  transform: translateY(-2px);
+}
+
+.shop-tab.active {
+  background: linear-gradient(45deg, #228b22 0%, #32cd32 100%);
+  color: white;
+  border-color: #228b22;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.shop-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.shop-item {
+  border: 2px solid #daa520;
+  border-radius: 10px;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #fffacd 0%, #f5f5dc 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.shop-item-rarity {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.shop-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.shop-item__name {
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: #8b4513;
+  text-align: center;
+}
+
+.shop-item__price {
+  color: #228b22;
+  font-weight: bold;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.shop-item button {
+  padding: 0.75rem;
+  background: linear-gradient(45deg, #32cd32 0%, #228b22 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1rem;
+  transition: background 0.3s ease, transform 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.shop-item button:hover:not(:disabled) {
+  background: linear-gradient(45deg, #228b22 0%, #32cd32 100%);
+  transform: scale(1.05);
+}
+
+.shop-item button:disabled {
+  background: linear-gradient(45deg, #d3d3d3 0%, #a9a9a9 100%);
+  cursor: not-allowed;
+  color: #666;
+  box-shadow: none;
+}

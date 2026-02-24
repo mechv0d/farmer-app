@@ -87,12 +87,14 @@ function mapItemNodeToRow(node: DataNode): ItemRowViewModel {
 export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: StashModalProps) => {
   const [expandedTypeId, setExpandedTypeId] = useState<string | null>(null)
   const [pendingSellTypeId, setPendingSellTypeId] = useState<string | null>(null)
+  const [pendingDeleteIid, setPendingDeleteIid] = useState<number | null>(null)
   // Локальный счетчик, чтобы форсировать перерисовку после изменений Molot-иерархии.
   const [, forceRefresh] = useState(0)
 
   // Сбрасываем состояние ожидания при закрытии модального окна
   const handleClose = () => {
     setPendingSellTypeId(null)
+    setPendingDeleteIid(null)
     onClose()
   }
 
@@ -170,6 +172,7 @@ export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: Sta
             
             const toggle = () => {
               setPendingSellTypeId(null) // Сбрасываем состояние при переключении
+              setPendingDeleteIid(null)
               setExpandedTypeId((prev) =>
                 prev === typeDef.typeId ? null : typeDef.typeId,
               )
@@ -316,6 +319,25 @@ export const StashModal = ({ isOpen, onClose, onItemSold, isDebug = false }: Sta
                                     Продать
                                   </button>
                                 )}
+                                <button
+                                  type="button"
+                                  className={`stash-item-row__delete-btn ${row.tradeLocked ? 'btn-secondary' : (pendingDeleteIid === row.iid ? 'btn-secondary--warning' : 'btn-secondary--danger')}`}
+                                  disabled={row.tradeLocked}
+                                  onClick={() => {
+                                    if (pendingDeleteIid === row.iid) {
+                                      const removed = removeItemFromStash(row.iid)
+                                      if (removed) {
+                                        console.log(`[StashModal] Deleted item iid ${row.iid}`)
+                                        forceRefresh(v => v + 1)
+                                      }
+                                      setPendingDeleteIid(null)
+                                    } else {
+                                      setPendingDeleteIid(row.iid)
+                                    }
+                                  }}
+                                >
+                                  🗑️
+                                </button>
                                 {isDebug && (
                                   <button
                                     type="button"

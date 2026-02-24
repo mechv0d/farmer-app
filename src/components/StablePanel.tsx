@@ -4,6 +4,7 @@ import { StableService } from '../molot/StableService';
 import { useStableWork } from '../hooks/useStableWork';
 import { readNumberProperty, readStringProperty } from '../molot/DataNodeHelper';
 import { ANIMAL_ITEM_PREFIX } from '../constants';
+import { getItemsByTypeId, removeItemFromStash } from '../molot/StashService';
 
 interface StablePanelProps {
   isDebug?: boolean;
@@ -11,6 +12,7 @@ interface StablePanelProps {
 
 export const StablePanel: React.FC<StablePanelProps> = ({ isDebug = false }) => {
   const [stables, setStables] = useState<DataNode[]>([]);
+  const [showStableModal, setShowStableModal] = useState(false);
   const stableService = StableService.getInstance();
   const { animalSatisfaction, getAnimals, manualTriggerEvening, manualTriggerMorning } = useStableWork();
 
@@ -23,6 +25,17 @@ export const StablePanel: React.FC<StablePanelProps> = ({ isDebug = false }) => 
   React.useEffect(() => {
     setStables(getStables());
   }, []);
+
+  // Function to get available stables from stash
+  const getAvailableStables = (): DataNode[] => {
+    const stableItems = getItemsByTypeId('chicken_house');
+    return stableItems.filter((item: DataNode) => {
+      const tradeLocked = readStringProperty(item, 'TradeLocked', 'false') === 'true';
+      const hasStable = item.getChild('Stable') !== undefined;
+      return !tradeLocked && hasStable;
+    });
+  };
+
   // TODO: debug function, remove later
   const addAnimalToStable = (stable: DataNode) => {
     // Create a chicken using the new service method
@@ -55,6 +68,24 @@ export const StablePanel: React.FC<StablePanelProps> = ({ isDebug = false }) => 
 
     if (stableNode) {
       // Refresh stables
+      setStables(getStables());
+    }
+  };
+
+  const placeStableFromStash = (stableItem: DataNode) => {
+    const stableExtra = stableItem.getChild('Stable');
+    if (!stableExtra) {
+      alert('Неверная структура стойла');
+      return;
+    }
+
+    const animalSize = readNumberProperty(stableExtra, 'AnimalSize', 1);
+    const maxAnimalCount = readNumberProperty(stableExtra, 'MaxAnimalCount', 5);
+    const stableName = readStringProperty(stableExtra, 'StableName', 'Стойло');
+
+    const stableNode = stableService.createStable(animalSize, maxAnimalCount, stableName);
+    if (stableNode) {
+      removeItemFromStash(readNumberProperty(stableItem, 'iid', 0));
       setStables(getStables());
     }
   };
@@ -115,8 +146,13 @@ export const StablePanel: React.FC<StablePanelProps> = ({ isDebug = false }) => 
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '.5rem' }}>
-      <button onClick={createStable}>
-        Create Stable {isDebug && '[Debug]'}
+      <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <button onClick={createStable}>
+          Create Stable {isDebug && '[Debug]'}
+        </button>
+      </div>
+      <button onClick={() => setShowStableModal(true)}>
+        Поставить стойло из стэша
       </button>
       {isDebug && (
         <>
@@ -145,6 +181,60 @@ export const StablePanel: React.FC<StablePanelProps> = ({ isDebug = false }) => 
           <StableCard key={stable.fullName} stable={stable} onAddAnimal={addAnimalToStable} isDebug={isDebug} />
         ))}
       </div>
+      {showStableModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            padding: '20px',
+            borderRadius: '8px',
+            maxWidth: '500px',
+            width: '90%',
+            maxHeight: '80vh',
+            overflowY: 'auto'
+          }}>
+            <h3>Выберите стойло для установки</h3>
+            {getAvailableStables().length === 0 ? (
+              <p>Нет доступных стойл в стэше.</p>
+            ) : (
+              getAvailableStables().map((item) => {
+                const name = readStringProperty(item, 'Name', '');
+                const rarity = readNumberProperty(item, 'RarityLvl', 1);
+                const iid = readNumberProperty(item, 'iid', 0);
+                return (
+                  <div key={iid} style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '10px',
+                    border: '1px solid #ccc',
+                    margin: '5px 0',
+                    borderRadius: '4px'
+                  }}>
+                    <span>{name} (Редкость {rarity})</span>
+                    <button onClick={() => { placeStableFromStash(item); setShowStableModal(false); }}>
+                      Поставить
+                    </button>
+                  </div>
+                );
+              })
+            )}
+            <button onClick={() => setShowStableModal(false)} style={{ marginTop: '10px' }}>
+              Закрыть
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
