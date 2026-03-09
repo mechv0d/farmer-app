@@ -1,6 +1,6 @@
 import React from 'react'
 
-type WindowType = 'farm' | 'stable' | 'buildings'
+type WindowType = 'farm' | 'stable' | 'buildings' | 'pastures'
 
 interface FarmWindowSwitcherProps {
   activeWindow: WindowType
@@ -39,11 +39,22 @@ export const FarmWindowSwitcher: React.FC<FarmWindowSwitcherProps> = ({
         type="button"
         onClick={() => setActiveWindow('buildings')}
         style={{
+          marginRight: '0.5rem',
           backgroundColor: activeWindow === 'buildings' ? '#4CAF50' : '#f0f0f0',
           color: activeWindow === 'buildings' ? 'white' : 'black',
         }}
       >
         Здания
+      </button>
+      <button
+        type="button"
+        onClick={() => setActiveWindow('pastures')}
+        style={{
+          backgroundColor: activeWindow === 'pastures' ? '#4CAF50' : '#f0f0f0',
+          color: activeWindow === 'pastures' ? 'white' : 'black',
+        }}
+      >
+        Пастбища
       </button>
     </div>
   )

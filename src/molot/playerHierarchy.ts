@@ -79,6 +79,7 @@ async function buildPlayerHierarchyRoot(): Promise<DataNode> {
   const plotsRoot = farm.addChildWithName("Plots", NodeTag.Player); // Game.Player.Farm.Plots
   farm.addChildWithName("Stables", NodeTag.Player); // Game.Player.Farm.Stables
   farm.addChildWithName("Buildings", NodeTag.Player); // Game.Player.Farm.Buildings
+  farm.addChildWithName("Pastures", NodeTag.Player); // Game.Player.Farm.Pastures
 
   // Initialize farm plots as DataNode children: Game.Player.Farm.Plots.0, .1, ...
   const totalPlots = 9;

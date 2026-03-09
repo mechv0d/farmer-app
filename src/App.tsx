@@ -16,6 +16,7 @@ import { FarmWindowSwitcher } from './components/FarmWindowSwitcher'
 import { StablePanel } from './components/StablePanel'
 import { BuildingsPanel } from './components/BuildingsPanel'
 import { ShopPanel } from './components/ShopPanel'
+import { PasturesPanel } from './components/PasturesPanel'
 import type { Dispatch, SetStateAction } from 'react'
 import type { FarmPlot, FarmState, PlayerState } from './types'
 import { PLOT_UNLOCK_PRICE } from './constants'
@@ -157,7 +158,7 @@ function AppContent() {
   const [isPlantingOpen, setIsPlantingOpen] = useState(false)
   const [isShopOpen, setIsShopOpen] = useState(false)
   const [selectedPlotId, setSelectedPlotId] = useState<string | null>(null)
-  const [activeWindow, setActiveWindow] = useState<'farm' | 'stable' | 'buildings'>('farm')
+  const [activeWindow, setActiveWindow] = useState<'farm' | 'stable' | 'buildings' | 'pastures'>('farm')
 
   usePlantGrowth({ setFarmState })
 
@@ -255,6 +256,11 @@ function AppContent() {
         {activeWindow === 'buildings' && (
           <>
             <BuildingsPanel />
+          </>
+        )}
+        {activeWindow === 'pastures' && (
+          <>
+            <PasturesPanel />
           </>
         )}
       </section>
